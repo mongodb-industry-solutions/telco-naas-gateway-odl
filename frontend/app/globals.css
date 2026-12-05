@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@via-ds/components/index.css";
+
+/* Tailwind v4 compiles CSS through Lightning CSS, which rewrites VIA's light-dark() colours into
+ * var(--lightningcss-light, <light>) var(--lightningcss-dark, <dark>). VIA declares its tokens on :root, so the
+ * two switch variables must be defined there too, or every token resolves to an invalid pair of colours and
+ * backgrounds, borders and text fall back to transparent and black. The console is light-only
+ * (ViaProvider colorScheme="light"). */
+:root {
+  color-scheme: light;
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+}
+
+/* Links in page content read as links (VIA's link colour). Navigation,
+ * selectors and the story strip set their own colours. */
+main a:where(:not([class])) {
+  color: var(--via-color-text-link);
+}
+
+main a:where(:not([class])):hover {
+  text-decoration: underline;
+}
+
+/* Settlement: every figure opens its receipts, so every figure reads as a link */
+main a.settlement-fig {
+  color: var(--via-color-text-link);
+  font-variant-numeric: tabular-nums;
+}
+
+main a.settlement-fig:hover,
+main a.settlement-bar:hover span:last-child {
+  text-decoration: underline;
+}
+
+main a.settlement-bar span:last-child {
+  color: var(--via-color-text-link);
+}

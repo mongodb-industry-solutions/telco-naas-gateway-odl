@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/receipts.schema.json",
+  "title": "receipts — the ledger: one per invocation, one per delivery, one per action event; append-only",
+  "description": "A decision trace written once, in the same operation as the decision; the receipt is the evidence bundle, never reconstructed. Five independent outcome dimensions describe each decision. Rules: a readiness breach is never an authorization denial (authorization.reasons has no freshness value); a transport failure never changes result (enforced by the answer and emission services); rating.state = NON_BILLABLE_TEST whenever environment ≠ production, authorization.decision = DENY, or result.state ≠ EXECUTED (encoded below); no receipt is ever updated (enforced by the write path and an append-only harness test).",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "date_map": { "type": "object", "additionalProperties": { "$ref": "#/definitions/date" } },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "money": { "type": "object", "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } } }
+  },
+  "required": ["receipt_id", "kind", "ts", "environment", "application_id", "product_id", "api_version",
+               "authorization", "readiness", "result", "transport", "rating"],
+  "properties": {
+    "_id": {},
+    "receipt_id": { "type": "string" },
+    "kind": { "type": "string", "enum": ["invocation", "delivery", "action"] },
+    "ts": { "$ref": "#/definitions/date" },
+    "environment": { "$ref": "#/definitions/environment" },
+    "request_id": { "type": "string", "description": "invocation" },
+    "delivery_id": { "type": "string", "description": "delivery" },
+    "session_id": { "type": "string", "description": "action: the QoD session this receipt is about. Allocated for the attempt, as a site order's id is: a session refused before one was taken (no active site, no such profile) names an id no session document holds." },
+    "site_order_id": { "type": "string", "description": "action: the site order this receipt is about. Allocated for the attempt: an order refused before one was taken (a schema error, no grant) names an id no order document holds." },
+    "action": {
+      "type": "object", "required": ["event", "outcome"], "additionalProperties": false,
+      "description": "kind action: which action event this receipt records, and the declared outcome the buyer was given. The layer's own reasons are result.fulfilment, never the wire.",
+      "properties": {
+        "event": { "type": "string", "enum": ["SITE_ORDER", "SITE_CANCEL", "SESSION_CREATE", "SESSION_END"],
+                   "description": "SESSION_CREATE and SESSION_END (a QoD session; its receipt also carries session_id and the site order it is at)." },
+        "outcome": { "type": "string", "enum": ["ACTIVE", "NOT_FEASIBLE", "REFUSED", "FAILED", "CANCELLED", "REJECTED", "ENDED", "EXPIRED", "SITE_ENDED"],
+                     "description": "A session: ACTIVE (made available), REJECTED (the layer would not), REFUSED, FAILED; at its end ENDED (the buyer deleted it), EXPIRED (the layer's duration passed), SITE_ENDED (its site order was cancelled)." }
+      }
+    },
+    "source_event_id": { "type": "string", "description": "deliveries: the envelope event_id that caused it" },
+    "subscription_id": { "type": "string" },
+
+    "organisation_id": { "type": "string" },
+    "partner_id": { "type": "string" },
+    "application_id": { "type": "string" },
+    "principal_id": { "type": "string", "description": "The authenticated principal (invocations)." },
+    "route": { "type": "string", "enum": ["direct", "via_partner", "internal"] },
+    "attribution_basis": { "type": "string", "enum": ["registry_mapping", "partner_assertion", "unknown"] },
+    "grant_id": { "type": "string", "description": "Absent when no grant matched (ENTITLEMENT denial). sandbox-default and studio-default are sentinels, not references: the implicit entitlements, the only grants that don't exist as documents." },
+    "entitlement": {
+      "type": "object", "required": ["basis", "quota"], "additionalProperties": false,
+      "description": "What the decision relied on: an explicit grant, or an implicit entitlement with the quota it carries (the product's quota_default, else 100 a day).",
+      "properties": {
+        "basis": { "type": "string", "enum": ["grant", "sandbox-default", "studio-default"] },
+        "quota": { "type": "object", "required": ["limit", "window"], "properties": { "limit": { "type": "integer" }, "window": { "type": "string" } } }
+      }
+    },
+
+    "product_id": { "type": "string" },
+    "product_name": { "type": "string", "description": "A snapshot, so a receipt outlives its product: a trace for a deleted product still renders in full." },
+    "product_line": { "type": "string", "description": "The product line the product belonged to at the time, a snapshot like product_name." },
+    "token_id": { "type": "string", "description": "The jti of the token the call was made with; credential_events has its issue." },
+    "interface": { "type": "string", "enum": ["rest", "mcp"], "description": "The door the call came through: the REST API, or the MCP endpoint." },
+    "tool": { "type": "string", "description": "An MCP call's tool name." },
+    "trace_id": { "type": "string", "description": "The caller's trace id (traceparent, X-Trace-ID or x-correlator), joining its own trace to this receipt." },
+    "traffic": { "type": "string", "enum": ["fleet"], "description": "The scripted agent fleet's call; settlement shows it apart from customer revenue." },
+    "caller": { "type": "string", "enum": ["client", "console", "harness", "network", "agent"],
+                "description": "Who made the call, from the authenticated principal's type: agent (an AI agent), console (the presenter: the console's Product call and the Studio's test), harness (a live check), client (a service caller); deliveries are network: the trigger is a fact, not a caller. Never self-declared." },
+    "api_version": { "type": "string" },
+    "release_id": { "type": "string" },
+    "contract_mode": { "type": "string", "enum": ["standard-locked", "extension", "operator-defined"] },
+    "tier_delivered": { "type": "string", "enum": ["standard", "premium", "event", "action"] },
+    "coverage": { "type": "string", "description": "Why extension fields are absent, when they are." },
+    "policy_version": { "type": "string" },
+    "purpose": { "type": "string", "description": "W3C DPV purpose." },
+    "legal_basis_version": { "type": "string", "description": "The version of the subscriber record's legal-basis entry the decision read (written with legal_basis and legal_basis_status)." },
+    "legal_basis": { "type": "string", "enum": ["consent", "contract", "legitimate_interest"], "description": "The basis the decision relied on: the subscriber record's entry for the product's purpose, or, with no record, the product's declared basis." },
+    "legal_basis_status": { "type": "string", "enum": ["granted", "withdrawn", "expired", "absent"], "description": "How the subscriber record's legal-basis entry stood when the decision read it, on every receipt that reached the legal-basis step. 'absent': the record holds no entry for the purpose (then legal_basis and legal_basis_version are omitted). Request-time and action receipts write none." },
+
+    "authorization": {
+      "type": "object", "required": ["decision", "reasons"], "additionalProperties": false,
+      "properties": {
+        "decision": { "type": "string", "enum": ["PERMIT", "DENY"] },
+        "reasons": { "type": "array", "maxItems": 11, "items": { "type": "string", "enum": ["ENTITLEMENT", "LEGAL_BASIS", "QUOTA", "SCHEMA", "LINE_NOT_WHITELISTED", "ENVIRONMENT", "PURPOSE", "SUSPENDED", "PRINCIPAL_SCOPE", "RATE_LIMIT", "CAPACITY"] },
+                     "description": "Empty on PERMIT. No freshness reason exists: a readiness breach is never a denial. LINE_NOT_WHITELISTED: preproduction or the operator's test, for a number outside line_whitelist; the wire says only PERMISSION_DENIED." },
+        "policy_version": { "type": "string" }
+      }
+    },
+    "readiness": {
+      "type": "object", "required": ["state"], "additionalProperties": false,
+      "properties": {
+        "state": { "type": "string", "enum": ["FRESH", "STALE_USABLE", "OBJECTIVE_BREACHED", "HELD"] },
+        "watermark_age_ms": { "type": "integer", "minimum": 0 },
+        "objective_ms": { "type": "integer", "minimum": 0 },
+        "as_of": { "$ref": "#/definitions/date_map" },
+        "source_lag_ms": { "type": "integer", "description": "merge_time − event_time; signed, never clamped." },
+        "inventory_version": { "type": "string", "description": "request-time: the source's own version of what it answered from (the fiber-availability service's occupancy generation)." },
+        "held_ms": { "type": "integer", "minimum": 0, "description": "deliveries: how long the delivery was held for governance (HELD_FRESHNESS) before it was evaluated." },
+        "late": { "type": "boolean", "description": "deliveries: the fact arrived behind a newer one already on the record; delivered, its time is the source time." },
+        "dependencies": {
+          "type": "object",
+          "description": "Each source dependency read, with its watermark at the decision, so the receipt shows which feed was behind. role: facts (the answer's currency, the buyer's choice) or authorization (the legal basis's currency, the subscriber's protection).",
+          "additionalProperties": {
+            "type": "object", "required": ["role", "state"], "additionalProperties": false,
+            "properties": {
+              "role": { "type": "string", "enum": ["facts", "authorization"] },
+              "state": { "type": "string", "enum": ["current", "behind", "stopped", "not_deployed", "unknown"] },
+              "age_ms": { "type": "integer", "minimum": 0 },
+              "objective_ms": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object", "required": ["state"], "additionalProperties": false,
+      "properties": {
+        "state": { "type": "string", "enum": ["EXECUTED", "NOT_EXECUTED", "INDETERMINATE"] },
+        "answer_snapshot": { "anyOf": [{ "type": "object" }, { "type": "array" }], "description": "The allow-listed fields actually returned (an array where the API's response is one: Call Forwarding Signal's /call-forwardings)." },
+        "no_fact": { "type": "array", "uniqueItems": true, "items": { "type": "string" },
+                     "description": "Families the answer was given from absence: the subscriber has no fact in them, and the API's answer for none is defined (Call Forwarding Signal: no completed forwarding order is inactive). The as-of for them is absent, never fabricated." },
+        "data_status": { "type": "string", "enum": ["CURRENT", "STALE"] },
+        "promised": { "type": "object", "description": "kind: action: what the buyer asked for and the layer agreed to deliver (a site order: its targets)." },
+        "fulfilment": {
+          "type": "object", "required": ["layer"], "additionalProperties": false,
+          "description": "kind action: the fulfilment layer that decided, and what it said, verbatim. The reasons name its inventory, so they live here and never on the wire.",
+          "properties": {
+            "layer": { "type": "string", "enum": ["simulated", "ibn"] },
+            "intent_ref": { "type": "string" },
+            "plan_ref": { "type": "string" },
+            "overlay_ref": { "type": "string", "description": "The layer's reference for a session's per-device overlay." },
+            "state": { "type": "string" },
+            "reasons": { "type": "array", "items": {
+              "type": "object", "required": ["code", "target", "detail"], "additionalProperties": false,
+              "properties": { "code": { "type": "string" }, "target": { "type": "string" }, "detail": { "type": "string" } } } }
+          }
+        },
+        "measured": { "type": "object", "description": "kind: action" },
+        "shortfall": { "type": "object", "description": "kind: action" }
+      }
+    },
+    "transport": {
+      "type": "object", "required": ["state"], "additionalProperties": false,
+      "properties": {
+        "state": { "type": "string", "enum": ["RESPONDED", "CALLBACK_ACKED", "CALLBACK_FAILED", "TIMEOUT", "NOT_ATTEMPTED"] },
+        "http_status": { "type": ["integer", "null"] },
+        "error_code": { "type": ["string", "null"], "description": "Customer-visible code, e.g. PERMISSION_DENIED, DATA_FRESHNESS_UNAVAILABLE." },
+        "correlation_id": { "type": "string" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "source": {
+          "type": "object", "required": ["dependency_id", "state"], "additionalProperties": false,
+          "description": "request-time: the gateway's call to the system of record. A timeout or failure here is transport, never authorization.",
+          "properties": {
+            "dependency_id": { "type": "string" },
+            "state": { "type": "string", "enum": ["RESPONDED", "TIMEOUT", "FAILED"] },
+            "http_status": { "type": ["integer", "null"] },
+            "latency_ms": { "type": "integer", "minimum": 0 },
+            "attempts": { "type": "integer", "minimum": 0, "description": "Calls made to the source. 0: not asked, because it failed to answer moments ago (the adapter fails fast for a while, so a dead source doesn't queue the gateway's other calls)." },
+            "error": { "type": "string" }
+          }
+        }
+      }
+    },
+    "rating": {
+      "type": "object", "required": ["state"], "additionalProperties": false,
+      "properties": {
+        "state": { "type": "string", "enum": ["RATED", "NOT_RATED", "PENDING", "NON_BILLABLE_TEST", "INTERNAL_CHARGEBACK"],
+                   "description": "INTERNAL_CHARGEBACK: an internal application's production call, real usage rated to its cost centre; settlement shows it apart from external revenue." },
+        "cost_centre": { "type": "string" },
+        "unit": { "type": "string", "enum": ["per_call", "per_successful_answer", "per_acknowledged_delivery", "per_session_minute"] },
+        "quantity": { "type": "number", "minimum": 0 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "rating_profile": { "type": "string" },
+        "reason": { "type": "string" },
+        "credit": { "$ref": "#/definitions/money", "description": "kind: action — credit for a shortfall." }
+      }
+    },
+
+    "facts_as_of": { "$ref": "#/definitions/date_map", "description": "Source time of every fact used — the as-of." },
+    "merge_time": { "$ref": "#/definitions/date_map", "description": "Cluster time each fact family was merged (receipt clock)." },
+    "sources_read": { "type": "array", "items": { "type": "string" } },
+    "subscriber_ref": { "type": "string", "description": "Hash of the subscriber's number; queryable-encrypted equality is a possible later step." },
+    "request_hash": { "type": "string" },
+    "outcome_ref": { "type": ["string", "null"], "description": "Telco-observable outcome only; null until a separate document links it." }
+  },
+  "allOf": [
+    { "if": { "properties": { "legal_basis_status": { "enum": ["granted", "withdrawn", "expired"] } }, "required": ["legal_basis_status"] },
+      "then": { "properties": { "legal_basis": {} }, "required": ["legal_basis"] } },
+    { "if": { "properties": { "kind": { "const": "invocation" } }, "required": ["kind"] }, "then": { "properties": { "request_id": {} }, "required": ["request_id"] } },
+    { "if": { "properties": { "kind": { "const": "delivery" } }, "required": ["kind"] }, "then": { "properties": { "delivery_id": {}, "source_event_id": {}, "subscription_id": {} }, "required": ["delivery_id", "source_event_id", "subscription_id"] } },
+    { "if": { "properties": { "kind": { "const": "action" } }, "required": ["kind"] }, "then": { "anyOf": [{ "properties": { "session_id": {} }, "required": ["session_id"] }, { "properties": { "site_order_id": {} }, "required": ["site_order_id"] }] } },
+    { "if": { "properties": { "environment": { "enum": ["sandbox", "preproduction"] } }, "required": ["environment"] },
+      "then": { "properties": { "rating": { "type": "object", "properties": { "state": { "const": "NON_BILLABLE_TEST" } } } } } },
+    { "if": { "properties": { "authorization": { "type": "object", "properties": { "decision": { "const": "DENY" } }, "required": ["decision"] } }, "required": ["authorization"] },
+      "then": { "properties": { "rating": { "type": "object", "properties": { "state": { "const": "NON_BILLABLE_TEST" } } } } } },
+    { "if": { "properties": { "result": { "type": "object", "properties": { "state": { "enum": ["NOT_EXECUTED", "INDETERMINATE"] } }, "required": ["state"] } }, "required": ["result"] },
+      "then": { "properties": { "rating": { "type": "object", "properties": { "state": { "const": "NON_BILLABLE_TEST" } } } } } }
+  ]
+}

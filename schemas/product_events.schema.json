@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/product_events.schema.json",
+  "title": "product_events — the product's history: every governance decision about a product, with an actor",
+  "description": "Written by the desk (services/desk) and only by it, one document per decision, never updated or deleted, like receipts. Receipts are about subscribers' data; these are about products: composed, edited, validated, promoted, certified, kept, deleted. The Release page shows them as the product's history, and the ledger assistant reads them ('who promoted Call Forwarding Signal to live, and when?').",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "status": { "type": "string", "enum": ["draft", "validated", "sandbox", "certified", "live", "retired", "quarantined"] }
+  },
+  "required": ["event_id", "product_id", "product_line", "kind", "actor", "at", "session_id"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {},
+    "event_id": { "type": "string", "pattern": "^pev-[0-9a-f]{20}$" },
+    "product_id": { "type": "string" },
+    "product_line": { "type": "string" },
+    "kind": { "type": "string",
+              "enum": ["composed", "edited", "returned_to_draft", "removed", "validated", "validation_failed", "promoted",
+                       "certification_recorded", "kept", "discarded", "deleted", "access_requested", "grant_approved",
+                       "grant_created", "order_received"],
+              "description": "returned_to_draft: a validated product was edited, so it is unvalidated again." },
+    "from": { "$ref": "#/definitions/status" },
+    "to": { "$ref": "#/definitions/status" },
+    "step": { "type": "string", "enum": ["product", "sources", "contract", "policy", "offer", "release"] },
+    "actor": { "type": "string", "description": "Who decided: 'operator (console)' for the Studio, a partner for an order. The desk is operator-internal, with no authentication in the demo." },
+    "at": { "$ref": "#/definitions/date" },
+    "session_id": { "type": "string", "description": "The demo session the decision was made in (the presenting session's lock; a development session otherwise)." },
+    "detail": { "type": "object", "description": "What changed, in a few keys (e.g. the fields selected); never subscriber data." }
+  }
+}

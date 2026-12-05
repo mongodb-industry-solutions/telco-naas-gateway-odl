@@ -1,0 +1,46 @@
+[
+  { "order_id": "lattice-order-0001", "partner_id": "partner-lattice", "external_id": "LX-CEDAR-0001",
+    "description": "SIM Swap events for Cedar Account Protection, in production",
+    "state": "completed", "received_at": { "$date": "2026-10-01T00:00:00.000Z" }, "completed_at": { "$date": "2026-10-01T00:00:00.000Z" },
+    "items": [
+      { "item_id": "1", "action": "add", "product_id": "sim-swap-subscriptions", "product_name": "SIM Swap Subscriptions",
+        "application_id": "app-cedar-fraud", "purpose": "dpv:FraudPreventionAndDetection",
+        "terms": [ { "spec_ref": "sim-swap-subscriptions-terms", "legal_basis": "dpv:LegitimateInterest", "approved_at": "2026-09-30T00:00:00.000Z" } ],
+        "state": "completed", "grant_id": "g-cedar-ss-subs-prod" }
+    ],
+    "notified": { "status": 204, "at": { "$date": "2026-10-01T00:00:00.000Z" }, "path": "/tmf931/listener/apiProductOrderStateChangeEvent" },
+    "actor": "Lattice Exchange (TMF931)" },
+  { "order_id": "lattice-order-0002", "partner_id": "partner-lattice", "external_id": "LX-CEDAR-0002",
+    "description": "SIM Swap events for Cedar Account Protection, to test in the sandbox (before the public beta)",
+    "state": "completed", "received_at": { "$date": "2026-10-01T00:00:00.000Z" }, "completed_at": { "$date": "2026-10-01T00:00:00.000Z" },
+    "items": [
+      { "item_id": "1", "action": "add", "product_id": "sim-swap-subscriptions", "product_name": "SIM Swap Subscriptions",
+        "application_id": "app-cedar-fraud", "purpose": "dpv:FraudPreventionAndDetection",
+        "terms": [ { "spec_ref": "sim-swap-subscriptions-terms", "legal_basis": "dpv:LegitimateInterest", "approved_at": "2026-09-30T00:00:00.000Z" } ],
+        "state": "completed", "grant_id": "g-cedar-ss-subs-sbx" }
+    ],
+    "notified": { "status": 204, "at": { "$date": "2026-10-01T00:00:00.000Z" }, "path": "/tmf931/listener/apiProductOrderStateChangeEvent" },
+    "actor": "Lattice Exchange (TMF931)" },
+  { "order_id": "lattice-order-0003", "partner_id": "partner-lattice", "external_id": "LX-MERIDIAN-0003",
+    "description": "SIM Swap checks for Meridian Fraud Screening, in production",
+    "state": "completed", "received_at": { "$date": "2026-10-01T00:00:00.000Z" }, "completed_at": { "$date": "2026-10-01T00:00:00.000Z" },
+    "items": [
+      { "item_id": "1", "action": "add", "product_id": "sim-swap-standard", "product_name": "SIM Swap",
+        "application_id": "app-meridian-fraud", "purpose": "dpv:FraudPreventionAndDetection",
+        "terms": [ { "spec_ref": "sim-swap-standard-terms", "legal_basis": "dpv:LegitimateInterest", "approved_at": "2026-09-30T00:00:00.000Z" } ],
+        "state": "completed", "grant_id": "g-meridian-ss-std-prod" }
+    ],
+    "notified": { "status": 204, "at": { "$date": "2026-10-01T00:00:00.000Z" }, "path": "/tmf931/listener/apiProductOrderStateChangeEvent" },
+    "actor": "Lattice Exchange (TMF931)" },
+  { "order_id": "lattice-order-0004", "partner_id": "partner-lattice", "external_id": "LX-MERIDIAN-0004",
+    "description": "SIM Swap checks for Meridian Fraud Screening, to test in the sandbox",
+    "state": "completed", "received_at": { "$date": "2026-10-01T00:00:00.000Z" }, "completed_at": { "$date": "2026-10-01T00:00:00.000Z" },
+    "items": [
+      { "item_id": "1", "action": "add", "product_id": "sim-swap-standard", "product_name": "SIM Swap",
+        "application_id": "app-meridian-fraud", "purpose": "dpv:FraudPreventionAndDetection",
+        "terms": [ { "spec_ref": "sim-swap-standard-terms", "legal_basis": "dpv:LegitimateInterest", "approved_at": "2026-09-30T00:00:00.000Z" } ],
+        "state": "completed", "grant_id": "g-meridian-ss-std-sbx" }
+    ],
+    "notified": { "status": 204, "at": { "$date": "2026-10-01T00:00:00.000Z" }, "path": "/tmf931/listener/apiProductOrderStateChangeEvent" },
+    "actor": "Lattice Exchange (TMF931)" }
+]

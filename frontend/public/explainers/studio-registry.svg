@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400" width="1440" height="400" role="img" aria-label="The field registry: source families give the fact record its fields, live sources give the rest, and a product's allow-list chooses from the registry" font-family="Euclid Circular A, Helvetica, Arial, sans-serif">
+<title>The field registry: source families give the fact record its fields, live sources give the rest, and a product's allow-list chooses from the registry</title>
+<defs><marker id="m00684A" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#00684A"/></marker><marker id="m00684As" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#00684A"/></marker><marker id="m3D4F58" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3D4F58"/></marker><marker id="m3D4F58s" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#3D4F58"/></marker></defs>
+<rect width="1440" height="400" fill="#FFFFFF"/>
+<text x="40" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">SOURCE FAMILIES</text>
+<text x="340" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">WHERE THE FIELD IS HELD</text>
+<text x="720" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">THE FIELD REGISTRY</text>
+<text x="1110" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">A PRODUCT'S ALLOW-LIST</text>
+<rect x="40" y="48" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="54" y="72" font-size="13" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes</text>
+<rect x="40" y="98" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="54" y="122" font-size="13" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">device_changes</text>
+<rect x="40" y="148" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="54" y="172" font-size="13" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">roaming</text>
+<rect x="40" y="198" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="54" y="222" font-size="13" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">call_forwarding</text>
+<rect x="40" y="248" width="240" height="40" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="54" y="272" font-size="13" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">legal_basis</text>
+<rect x="40" y="310" width="240" height="70" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="54" y="335" font-size="14" font-weight="700" fill="#001E2B">Live sources</text>
+<text x="54" y="352.5" font-size="12.5" font-weight="400" fill="#3D4F58">fiber inventory · QoS · site</text>
+<text x="54" y="370" font-size="12.5" font-weight="400" fill="#3D4F58">orders</text>
+<rect x="340" y="48" width="320" height="240" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="354" y="112.5" font-size="15" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">subscriber_facts</text>
+<text x="354" y="130" font-size="12.5" font-weight="400" fill="#3D4F58">the fact record, kept by the stream</text>
+<text x="354" y="147.5" font-size="12.5" font-weight="400" fill="#3D4F58">processors</text>
+<text x="354" y="164.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes.ts</text>
+<text x="354" y="181.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes.channel</text>
+<text x="354" y="198.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">device_changes.ts · roaming.roaming</text>
+<text x="354" y="215.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">legal_basis.status</text>
+<text x="354" y="232.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">as_of.&lt;family&gt;</text>
+<rect x="340" y="310" width="320" height="70" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="354" y="340.5" font-size="14" font-weight="700" fill="#001E2B">Read live at the call</text>
+<text x="354" y="357.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">LV:ftth.status · LV:qos_profile.*</text>
+<path d="M280,168 L336,168" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<path d="M280,345 L336,345" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<rect x="720" y="48" width="330" height="332" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="2"/>
+<circle cx="749" cy="214" r="15" fill="#E8EDEB"/><g transform="translate(740,205) scale(1.125)" fill="#3D4F58"><path d="M1 3.25C1 2.56 1.56 2 2.25 2h11.5c.69 0 1.25.56 1.25 1.25v9.5c0 .69-.56 1.25-1.25 1.25H2.25C1.56 14 1 13.44 1 12.75zm2 4.12V4h4.37v3.37zm0 1.25V12h4.37V8.62zM8.62 12H13V8.62H8.62zM13 7.37V4H8.62v3.37z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="774" y="157.25" font-size="15" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">field_registry</text>
+<text x="774" y="174.75" font-size="12.5" font-weight="400" fill="#3D4F58">every field registered once, with:</text>
+<text x="774" y="192.25" font-size="12.5" font-weight="400" fill="#3D4F58">its source family and system</text>
+<text x="774" y="209.75" font-size="12.5" font-weight="400" fill="#3D4F58">how long it is kept</text>
+<text x="774" y="227.25" font-size="12.5" font-weight="400" fill="#3D4F58">its exposure forms (raw, boolean)</text>
+<text x="774" y="244.75" font-size="12.5" font-weight="400" fill="#3D4F58">the purposes it may serve</text>
+<text x="774" y="262.25" font-size="12.5" font-weight="400" fill="#3D4F58">whether it needs a legal basis</text>
+<text x="774" y="279.75" font-size="12.5" font-weight="400" fill="#3D4F58">its CAMARA mapping</text>
+<path d="M660,168 L716,168" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<path d="M660,345 L716,345" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<rect x="1110" y="48" width="290" height="200" rx="10" fill="#E1F7FF" stroke="#016BF8" stroke-width="1.5"/>
+<circle cx="1139" cy="148" r="15" fill="#C3E7FE"/><g transform="translate(1130,139) scale(1.125)" fill="#016BF8"><path d="m6 6.148-3.8-3.94C1.797 1.79 2.044 1 2.576 1h10.848c.532 0 .779.79.377 1.208L10 6.148v5.625a.5.5 0 0 1-.17.376l-3 2.625a.5.5 0 0 1-.83-.376z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="1164" y="109.5" font-size="15" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">fields[]</text>
+<text x="1164" y="127" font-size="12.5" font-weight="700" fill="#001E2B">SIM Swap Premium:</text>
+<text x="1164" y="144" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes.ts</text>
+<text x="1164" y="161" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes.channel</text>
+<text x="1164" y="178" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">as_of.sim_changes</text>
+<text x="1164" y="195.5" font-size="12.5" font-weight="400" fill="#3D4F58">the only fields that can leave</text>
+<path d="M1050,148 L1106,148" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<text x="1078" y="138" font-size="12" font-weight="400" fill="#5C6C75" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">chosen from</text>
+<text x="1255" y="290" font-size="12.5" font-weight="400" fill="#3D4F58" text-anchor="middle">a new product needs no new</text>
+<text x="1255" y="308" font-size="12.5" font-weight="400" fill="#3D4F58" text-anchor="middle">pipeline when its fields</text>
+<text x="1255" y="326" font-size="12.5" font-weight="400" fill="#3D4F58" text-anchor="middle">are registered</text>
+</svg>

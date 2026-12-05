@@ -1,0 +1,283 @@
+/* The Studio's pages: one step per page, a step header above, the state rail on the right. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* step header: 1 Product · 2 Sources · … · 6 Release */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 6px;
+  color: var(--via-color-text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.steps a .n {
+  font-weight: 600;
+}
+
+.steps a.current {
+  color: var(--via-color-text-primary);
+  border-color: var(--via-color-text-primary);
+  background: var(--via-color-background-secondary, #f9fbfa);
+  font-weight: 600;
+}
+
+.steps a.missing::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--via-color-text-onwarning, #944f01);
+}
+
+.steps a.done::after {
+  content: "✓";
+  color: var(--via-color-text-onsuccess);
+  font-size: 12px;
+}
+
+/* the state rail */
+.rail {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+  background: var(--via-color-background-secondary, #f9fbfa);
+  font-size: 14px;
+}
+
+.rail h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.rail h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--via-color-text-secondary);
+}
+
+.rail ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.rail li {
+  margin: 2px 0;
+}
+
+.tierRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.missingList a {
+  color: var(--via-color-text-onwarning, #944f01);
+}
+
+/* Back / Save and continue */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.choice.on {
+  border-color: var(--via-color-text-primary);
+  background: var(--via-color-background-secondary, #f9fbfa);
+}
+
+.choice.off {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.choice input {
+  margin-top: 3px;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.message {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.message.error {
+  background: var(--via-color-background-error);
+  color: var(--via-color-text-onerror);
+}
+
+.message.ok {
+  background: var(--via-color-background-success);
+  color: var(--via-color-text-onsuccess);
+}
+
+.lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.lineCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+}
+
+.lineCard h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.opportunity td {
+  background: var(--via-color-background-warning);
+}
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.lock {
+  font-size: 12px;
+  color: var(--via-color-text-secondary);
+}
+
+.actionLink,
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  color: var(--via-color-text-primary);
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.primaryLink {
+  background: var(--via-color-text-onsuccess);
+  border-color: var(--via-color-text-onsuccess);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Release's checks: ✓ passed · ✗ blocking · ! a warning */
+.checkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkList li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.passMark {
+  color: var(--via-color-text-onsuccess);
+  font-weight: 700;
+}
+
+.failMark {
+  color: var(--via-color-text-onerror);
+  font-weight: 700;
+}
+
+.warnMark {
+  color: var(--via-color-text-onwarning, #944f01);
+  font-weight: 700;
+}

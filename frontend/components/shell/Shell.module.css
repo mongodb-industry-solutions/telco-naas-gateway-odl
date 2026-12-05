@@ -1,0 +1,175 @@
+.layout {
+  min-height: 100vh;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--via-color-text-primary);
+  font-weight: 600;
+}
+
+.brandSub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--via-color-text-secondary);
+}
+
+.itemLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.appItem {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+}
+
+.appSub {
+  font-size: 12px;
+  color: var(--via-color-text-secondary);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.odl,
+.offline {
+  color: var(--via-color-text-secondary);
+}
+
+.content {
+  position: relative;
+  padding: 24px;
+  min-width: 0;
+  /* VIA's AppLayout is a viewport-height grid with overflow hidden: the content slot scrolls itself. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* VIA side-nav rows are a fixed 36px with overflow hidden; an application item has two lines (name, organisation). */
+:global([role="row"]):has(.appItem),
+:global([role="row"]):has(.appItem) :global([class*="sideNavItemContent"]) {
+  height: auto;
+  min-height: 36px;
+  overflow: visible;
+}
+
+/* "Ask the ledger": minimised bottom-right on every page, over the content */
+.chat {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.chatPanel {
+  width: 440px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 12px;
+  background: var(--via-color-background-primary, #fff);
+  box-shadow: 0 8px 24px rgba(0, 30, 43, 0.16);
+}
+
+.chatHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chatText {
+  margin: 0;
+}
+
+.chatContract {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--via-color-text-secondary);
+}
+
+.chatLabel {
+  font-size: 12px;
+  color: var(--via-color-text-secondary);
+}
+
+.chatMono,
+.chatContext {
+  font-family: var(--via-font-family-code, "Source Code Pro", Menlo, monospace);
+}
+
+.chatContext {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--via-color-background-secondary, #f9fbfa);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chatInput {
+  padding: 8px 12px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+  background: var(--via-color-background-primary, #fff);
+}
+
+.chatInput:disabled {
+  background: var(--via-color-background-secondary, #f9fbfa);
+  cursor: not-allowed;
+}
+
+/* the answer is text: as written, whitespace kept, never rendered as markup */
+.chatAnswer {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chatMissing {
+  font-family: var(--via-font-family-code, "Source Code Pro", Menlo, monospace);
+  text-decoration: line-through;
+  color: var(--via-color-text-secondary);
+}
+
+/* the header row: the brand and the hide button (») at its right */
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0 12px;
+}
+
+/* "Customers and apps": the link fills the group's header row */
+.sectionLink {
+  color: inherit;
+  text-decoration: none;
+  flex: 1;
+}
+
+/* the landing page is full screen: it scrolls itself, no menu, no top bar */
+.landing {
+  min-height: 100vh;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--via-color-background-primary, #fff);
+}

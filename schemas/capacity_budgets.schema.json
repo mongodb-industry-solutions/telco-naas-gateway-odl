@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/capacity_budgets.schema.json",
+  "title": "capacity_budgets — action family: the commercial allocation per area and product",
+  "description": "The commercial quota above the fulfilment layer's own admission. committed never exceeds budget: it is taken by one atomic conditional increment before the layer is asked, and released when an order ends or fails. For site connectivity the budget counts sites per area; for sessions, per area, window and profile.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    }
+  },
+  "required": ["budget_id", "product_id", "area", "unit", "budget", "committed"],
+  "properties": {
+    "_id": {},
+    "budget_id": { "type": "string", "description": "<product>:<area>[:<profile>]" },
+    "product_id": { "type": "string", "examples": ["site-connectivity"] },
+    "area": { "type": "string" },
+    "unit": { "type": "string", "enum": ["sites", "sessions"] },
+    "window": {
+      "type": "object", "required": ["start", "end"],
+      "properties": { "start": { "$ref": "#/definitions/date" }, "end": { "$ref": "#/definitions/date" } }
+    },
+    "profile": { "type": "string" },
+    "budget": { "type": "integer", "minimum": 0 },
+    "committed": { "type": "integer", "minimum": 0 }
+  }
+}

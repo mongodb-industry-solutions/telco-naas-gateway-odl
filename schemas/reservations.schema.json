@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/reservations.schema.json",
+  "title": "reservations — action family: capacity agreed ahead",
+  "description": "A reservation for Quality on Demand: profile, device, window, price. Profile names come from the fulfilment layer (the IBN network-automation platform, or the deterministic local layer). Admission is deterministic on the fulfilment side. One per session, written with it: capacity agreed for a window that starts when the buyer asks.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    }
+  },
+  "required": ["reservation_id", "application_id", "product_id", "qos_profile", "device_ref", "window", "state"],
+  "properties": {
+    "_id": {},
+    "reservation_id": { "type": "string" },
+    "application_id": { "type": "string" },
+    "product_id": { "type": "string", "examples": ["quality-on-demand"] },
+    "qos_profile": { "type": "string", "description": "From the fulfilment layer, e.g. QOS_L, LOW_LATENCY." },
+    "device_ref": { "type": "string", "description": "Hash of the device identifier; never raw." },
+    "app_server": { "type": "string" },
+    "window": {
+      "type": "object", "required": ["start", "end"],
+      "properties": { "start": { "$ref": "#/definitions/date" }, "end": { "$ref": "#/definitions/date" } }
+    },
+    "cells": { "type": "array", "items": { "type": "string" }, "description": "Optional cells or area." },
+    "area": { "type": "string" },
+    "price": {
+      "type": "object", "required": ["amount", "currency"],
+      "properties": { "amount": { "type": "number" }, "currency": { "type": "string" }, "unit": { "type": "string" } }
+    },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "site_order_id": { "type": "string", "description": "The active site order the reserved terminal is at." },
+    "session_id": { "type": "string", "description": "The session that fulfils it." },
+    "created_at": { "$ref": "#/definitions/date" },
+    "state": { "type": "string", "enum": ["REQUESTED", "CONFIRMED", "REJECTED", "PREEMPTED", "EXPIRED"],
+               "description": "REQUESTED when taken, CONFIRMED when the layer admits, REJECTED when it won't, EXPIRED when the session ends for any reason (PREEMPTED is not used)." }
+  }
+}

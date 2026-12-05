@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/source_dependencies.schema.json",
+  "title": "source_dependencies — one per source door",
+  "description": "A source dependency is a source topic, the processor that projects it, and the fact families it lands in. The completeness watermark is derived from the processor's checkpoint and Kafka offset lag: a quiet source is current when offset lag is 0. Watermark age is not lag and not API latency.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    }
+  },
+  "required": ["dependency_id", "name", "owner_system", "mechanism", "topic", "processor", "families", "objective_watermark_age_ms"],
+  "properties": {
+    "_id": {},
+    "dependency_id": { "type": "string" },
+    "name": { "type": "string", "examples": ["Provisioning / order events", "Exposure function monitoring", "Consent platform", "QoS monitoring"] },
+    "owner_system": { "type": "string", "description": "The system of record behind the door (it remains the source of truth)." },
+    "mechanism": { "type": "string", "enum": ["PROV-EVT", "NEF/SCEF-ME", "CMP-HOOK", "QOS-MON", "REQUEST-TIME-API"],
+      "description": "REQUEST-TIME-API: the system of record is called at the answer; there is no topic or processor, and readiness is the response's own version and as-of." },
+    "topic": { "type": ["string", "null"], "description": "Kafka topic the source's events arrive on; null for REQUEST-TIME-API." },
+    "processor": { "type": ["string", "null"], "description": "Atlas Stream Processing processor that projects the topic; null for REQUEST-TIME-API." },
+    "endpoint_env": { "type": "string", "description": "REQUEST-TIME-API: the environment variable naming the source's base URL (e.g. FULFILMENT_URL: the IBN fulfilment layer or the deterministic local layer, switched by configuration, never by code)." },
+    "auth_ref": { "type": "string", "description": "REQUEST-TIME-API: where the gateway's credential for the source is kept (a reference, never the credential)." },
+    "timeout_ms": { "type": "integer", "minimum": 1, "description": "REQUEST-TIME-API: the call's timeout; beyond it the receipt says transport TIMEOUT, never an authorization denial." },
+    "families": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Fact families in subscriber_facts this dependency lands in, e.g. sim_changes." },
+    "watermark": {
+      "type": "object",
+      "description": "Derived view, refreshed from the workspace (not authored): checkpoint position, offset lag, last message in, and the time the dependency is complete through.",
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint_offset": { "type": "integer" },
+        "kafka_total_offset_lag": { "type": "integer", "minimum": 0 },
+        "last_message_in": { "$ref": "#/definitions/date" },
+        "complete_through": { "$ref": "#/definitions/date" },
+        "observed_at": { "$ref": "#/definitions/date" }
+      }
+    },
+    "objective_watermark_age_ms": { "type": "integer", "minimum": 0, "description": "Freshness objective for this dependency (an operator extension, not CAMARA). For a dependency whose families feed the authorization decision (legal_basis), it is a governance parameter, the operator's DPO's setting, not a product manager's: beyond it, pull refuses (503 UNAVAILABLE) and push holds, for every product." },
+    "diagnostics_link": { "type": "string", "description": "Link into /ops for this dependency's diagnostics." }
+  },
+  "allOf": [
+    { "if": { "properties": { "mechanism": { "const": "REQUEST-TIME-API" } }, "required": ["mechanism"] },
+      "then": { "properties": { "topic": { "type": "null" }, "processor": { "type": "null" }, "endpoint_env": {}, "timeout_ms": {} }, "required": ["endpoint_env", "timeout_ms"] },
+      "else": { "properties": { "topic": { "type": "string" }, "processor": { "type": "string" } } } }
+  ]
+}
