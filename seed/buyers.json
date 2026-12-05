@@ -1,0 +1,62 @@
+[
+  { "buyer_id": "org-northstar", "kind": "organisation", "name": "Northstar Bank", "status": "active" },
+  { "buyer_id": "org-meridian", "kind": "organisation", "name": "Meridian Bank", "status": "active" },
+  { "buyer_id": "org-cedar", "kind": "organisation", "name": "Cedar Financial", "status": "active" },
+  { "buyer_id": "org-alpenmarkt", "kind": "organisation", "name": "Alpenmarkt", "status": "active" },
+
+  { "buyer_id": "org-operator", "kind": "organisation", "name": "The operator (internal)", "status": "active", "internal": true },
+
+  { "buyer_id": "org-retail", "kind": "organisation", "name": "Operator retail (stores)", "status": "active" },
+  { "buyer_id": "partner-lattice", "kind": "partner", "name": "Lattice Exchange", "status": "active",
+    "callback": { "url": "https://lattice.example/camara/notifications", "owner": "partner" },
+    "order_callback": "https://lattice.example/tmf931",
+    "settlement": { "share": 0.15, "basis": "the customer revenue from the applications it brings; a parameter configured for the demo, not a market figure" } },
+
+  { "buyer_id": "app-northstar-fraud", "kind": "application", "name": "Fraud Prevention App", "organisation_id": "org-northstar",
+    "route": "direct", "attribution_basis": "registry_mapping",
+    "callback": { "url": "https://northstar.example/fraud/sim-swap-events", "owner": "application" }, "status": "active" },
+  { "buyer_id": "app-northstar-payments", "kind": "application", "name": "Payments Authorisation", "organisation_id": "org-northstar",
+    "route": "direct", "attribution_basis": "registry_mapping",
+    "callback": { "url": "https://northstar.example/payments/sim-swap-events", "owner": "application" }, "status": "active" },
+  { "buyer_id": "app-meridian-fraud", "kind": "application", "name": "Meridian Fraud Screening", "organisation_id": "org-meridian",
+    "partner_id": "partner-lattice", "route": "via_partner", "attribution_basis": "partner_assertion",
+    "callback": { "url": "https://lattice.example/camara/notifications", "owner": "partner" }, "status": "active" },
+  { "buyer_id": "app-cedar-fraud", "kind": "application", "name": "Cedar Account Protection", "organisation_id": "org-cedar",
+    "partner_id": "partner-lattice", "route": "via_partner", "attribution_basis": "partner_assertion",
+    "callback": { "url": "https://lattice.example/camara/notifications", "owner": "partner" }, "status": "active" },
+  { "buyer_id": "app-alpenmarkt-stores", "kind": "application", "name": "Store connectivity", "organisation_id": "org-alpenmarkt",
+    "route": "direct", "attribution_basis": "registry_mapping",
+    "callback": { "url": "https://alpenmarkt.example/stores/connectivity-events", "owner": "application" }, "status": "active" },
+
+  { "buyer_id": "app-retail-instore", "kind": "application", "name": "Retail · In-store assistant", "organisation_id": "org-retail",
+    "route": "internal", "attribution_basis": "registry_mapping", "cost_centre": "RETAIL-STORES", "status": "active" },
+
+  { "buyer_id": "app-studio-test", "kind": "application", "name": "Studio (operator test)", "organisation_id": "org-operator",
+    "route": "direct", "attribution_basis": "registry_mapping", "status": "active", "internal": true },
+
+  { "buyer_id": "client_nwb_fraud_01", "kind": "principal", "principal_type": "service", "name": "client_nwb_fraud_01", "organisation_id": "org-northstar",
+    "application_id": "app-northstar-fraud", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox", "preproduction", "production"], "status": "active" },
+  { "buyer_id": "agent-instore-assistant", "kind": "principal", "principal_type": "agent", "name": "In-store assistant",
+    "organisation_id": "org-retail", "application_id": "app-retail-instore", "purposes": ["dpv:ServiceProvision"],
+    "environments": ["sandbox", "production"], "allowed_products": ["fiber-availability"],
+    "rate_limit": { "limit": 60, "window": "minute" }, "status": "active" },
+  { "buyer_id": "client_nwb_payments_01", "kind": "principal", "principal_type": "service", "name": "client_nwb_payments_01", "organisation_id": "org-northstar",
+    "application_id": "app-northstar-payments", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox", "preproduction", "production"], "status": "active" },
+
+  { "buyer_id": "console-presenter", "kind": "principal", "principal_type": "presenter", "name": "Console presenter",
+    "organisation_id": "org-operator", "acts_for": ["app-northstar-fraud", "app-northstar-payments", "app-meridian-fraud", "app-cedar-fraud", "app-alpenmarkt-stores", "app-retail-instore", "app-studio-test"],
+    "purposes": ["dpv:FraudPreventionAndDetection", "dpv:ServiceProvision"], "environments": ["sandbox", "preproduction", "production"], "status": "active" },
+  { "buyer_id": "harness-checks", "kind": "principal", "principal_type": "harness", "name": "Live checks",
+    "organisation_id": "org-operator", "acts_for": ["app-northstar-fraud", "app-northstar-payments", "app-meridian-fraud", "app-cedar-fraud", "app-alpenmarkt-stores", "app-retail-instore", "app-studio-test"],
+    "purposes": ["dpv:FraudPreventionAndDetection", "dpv:ServiceProvision"], "environments": ["sandbox", "preproduction", "production"], "status": "active" },
+
+  {"buyer_id": "agent-ns-fraud-sentinel", "kind": "principal", "principal_type": "agent", "name": "Fraud sentinel", "organisation_id": "org-northstar", "application_id": "app-northstar-fraud", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox", "production"], "allowed_products": ["sim-swap"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-ns-payments-guard", "kind": "principal", "principal_type": "agent", "name": "Payments guard", "organisation_id": "org-northstar", "application_id": "app-northstar-payments", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox", "production"], "allowed_products": ["sim-swap-premium"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-ns-batch-rescreen", "kind": "principal", "principal_type": "agent", "name": "Batch re-screen job", "organisation_id": "org-northstar", "application_id": "app-northstar-fraud", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox"], "allowed_products": ["sim-swap-standard"], "rate_limit": {"limit": 30, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-mer-screening", "kind": "principal", "principal_type": "agent", "name": "Screening agent", "organisation_id": "org-meridian", "application_id": "app-meridian-fraud", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox", "production"], "allowed_products": ["sim-swap-standard", "sim-swap-premium"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-cedar-protection", "kind": "principal", "principal_type": "agent", "name": "Account protection agent", "organisation_id": "org-cedar", "application_id": "app-cedar-fraud", "purposes": ["dpv:FraudPreventionAndDetection"], "environments": ["sandbox", "production"], "allowed_products": ["roaming-status", "sim-swap-standard"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-store-ftth-feasibility", "kind": "principal", "principal_type": "agent", "name": "FTTH feasibility", "organisation_id": "org-retail", "application_id": "app-retail-instore", "purposes": ["dpv:ServiceProvision"], "environments": ["sandbox", "production"], "allowed_products": ["fiber-availability"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-store-mobile-coverage", "kind": "principal", "principal_type": "agent", "name": "Mobile coverage", "organisation_id": "org-retail", "application_id": "app-retail-instore", "purposes": ["dpv:ServiceProvision"], "environments": ["sandbox", "production"], "allowed_products": ["fiber-availability"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-store-expansion-planner", "kind": "principal", "principal_type": "agent", "name": "Expansion planner", "organisation_id": "org-retail", "application_id": "app-retail-instore", "purposes": ["dpv:ServiceProvision"], "environments": ["sandbox", "production"], "allowed_products": ["fiber-availability"], "rate_limit": {"limit": 1200, "window": "minute"}, "fleet": true, "status": "active"},
+  {"buyer_id": "agent-alpen-till-qos", "kind": "principal", "principal_type": "agent", "name": "Till QoS agent", "organisation_id": "org-alpenmarkt", "application_id": "app-alpenmarkt-stores", "purposes": ["dpv:ServiceProvision"], "environments": ["sandbox"], "allowed_products": ["qos-profiles", "site-connectivity"], "rate_limit": {"limit": 60, "window": "minute"}, "fleet": true, "status": "active"}
+]

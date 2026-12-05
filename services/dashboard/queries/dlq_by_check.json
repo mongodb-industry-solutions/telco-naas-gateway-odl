@@ -1,0 +1,5 @@
+[
+  { "$group": { "_id": { "$ifNull": ["$doc._check", "unlabelled"] }, "n": { "$sum": 1 }, "latest": { "$max": "$dlqTime" } } },
+  { "$project": { "_id": 0, "check": "$_id", "n": 1, "latest": 1 } },
+  { "$sort": { "check": 1 } }
+]

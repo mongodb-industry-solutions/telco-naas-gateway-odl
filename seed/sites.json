@@ -1,0 +1,13 @@
+[
+  { "site_ref": "alpen-muc-marienplatz", "organisation_id": "org-alpenmarkt", "name": "Munich Marienplatz", "area": "DE-BY", "status": "active",
+    "devices": [ { "device_ref": "till-marienplatz-1", "msisdn_hash": "54bb90f9b695f2341148a67acd23f6eb6556ec00d3d9a9a714f12eeaa86fb514" },
+                 { "device_ref": "till-marienplatz-2", "msisdn_hash": "b097e5d9455b8ae1bba30737151c850ea388439cd924508661188c7f97238ab2" },
+                 { "device_ref": "till-marienplatz-3", "msisdn_hash": "8b8d62e23d68bb6f43eab892f9da5e9e51c17e2cf0bcb1512769e0191c3c5d1f" } ] },
+  { "site_ref": "alpen-muc-schwabing", "organisation_id": "org-alpenmarkt", "name": "Munich Schwabing", "area": "DE-BY", "status": "active",
+    "devices": [ { "device_ref": "till-schwabing-1", "msisdn_hash": "60f7ed2e0a48af39ce0a1b3c46b4c9fe156270517cc739cd6043f4f3b6ecb6b4" } ] },
+  { "site_ref": "alpen-muc-pasing", "organisation_id": "org-alpenmarkt", "name": "Munich Pasing", "area": "DE-BY", "status": "active",
+    "devices": [ { "device_ref": "till-pasing-1", "msisdn_hash": "01a03859d1dd000bb5f648c3e97dad6a3dae5f40b9d103769a68d316bd905559" },
+                 { "device_ref": "till-pasing-2", "msisdn_hash": "595afd5d0ae840e88b283aa5dc058642e6cef7a53d6e52cb39941d5be9eb5b7c" } ] },
+  { "site_ref": "alpen-ham-altona", "organisation_id": "org-alpenmarkt", "name": "Hamburg Altona", "area": "DE-HH", "status": "active",
+    "devices": [ { "device_ref": "till-altona-1", "msisdn_hash": "adf6fe6467b63550145c4fd35bab96b498dde2ad54426845d75785a1dd8f4863" } ] }
+]

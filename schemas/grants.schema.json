@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/grants.schema.json",
+  "title": "grants — who may buy what, in which environment (TMF931 ApiGrantInformation)",
+  "description": "A grant is per environment. test_only grants exist in sandbox and are usable before a production entitlement; billable is enforced in rating, never only in the UI.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    }
+  },
+  "required": ["grant_id", "application_id", "product_id", "environment", "purpose", "status", "valid_from", "quota"],
+  "properties": {
+    "_id": {},
+    "grant_id": { "type": "string" },
+    "partner_id": { "type": "string", "description": "Present when the application is routed via a partner." },
+    "application_id": { "type": "string" },
+    "product_id": { "type": "string" },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "test_only": { "type": "boolean", "description": "True in sandbox: usable before the production entitlement." },
+    "purpose": { "type": "string" },
+    "status": { "type": "string", "enum": ["pending", "active", "suspended", "expired"],
+      "description": "pending: an application's access request, awaiting the operator's approval at the desk; never usable (the services read active only)." },
+    "valid_from": { "$ref": "#/definitions/date" },
+    "valid_to": { "$ref": "#/definitions/date" },
+    "quota": {
+      "type": "object", "required": ["limit", "window"],
+      "properties": {
+        "limit": { "type": "integer", "minimum": 0 }, "window": { "type": "string" },
+        "used_in_window": { "type": "integer", "minimum": 0 }, "window_start": { "$ref": "#/definitions/date" }
+      }
+    },
+    "price_override": { "type": "object" },
+    "rating_profile": { "type": "string" },
+    "freshness_behaviour": { "type": "string", "enum": ["answer_marked", "refuse_if_stale"],
+      "description": "The buyer's choice, overriding the product's default when its facts are beyond the objective: answer and say so, or refuse rather than answer stale. Permitted only when the product isn't best_effort." },
+    "origin": { "type": "string", "pattern": "^(desk|access_request|harness|tmf931:.+)$",
+      "description": "desk: made by the operator at the product desk (the seeds stand for desk-made grants); access_request: asked for by the application, approved at the desk; tmf931:<orderId>: a partner's order; harness: a test fixture." },
+    "requested_at": { "$ref": "#/definitions/date", "description": "access_request: when the application asked." },
+    "requested_by": { "type": "string", "description": "access_request: who asked (the application, through the Sandbox's simulation)." },
+    "decided_at": { "$ref": "#/definitions/date", "description": "When the operator approved or granted it." },
+    "decided_by": { "type": "string", "description": "The operator who approved or granted it (product_events has the same decision)." },
+    "session_id": { "type": "string", "description": "The demo session a desk-made grant was made in: a reset to the baseline withdraws it unless its product line is kept." }
+  },
+  "allOf": [
+    { "if": { "properties": { "test_only": { "const": true } }, "required": ["test_only"] },
+      "then": { "properties": { "environment": { "enum": ["sandbox", "preproduction"] } } },
+      "description": "test_only grants are never production: sandbox, or preproduction (approved per application, unbilled, whitelisted numbers)." }
+  ]
+}

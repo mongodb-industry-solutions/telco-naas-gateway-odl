@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/lag_observations.schema.json",
+  "title": "lag_observations — one per fact arrival, written by the lag observer (telemetry, not a receipt)",
+  "description": "Feeds the lag panel (the change-stream wallTime is the panel's clock). _id = event_id, written with $setOnInsert, so re-delivery writes nothing. lag_ms = wall_time − event_time, signed and never clamped; a negative value means the source clock is ahead. TTL 30 days on wall_time. Dates are BSON dates, written here as Extended JSON.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "type": "object",
+      "required": ["$date"],
+      "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    }
+  },
+  "required": ["_id", "family", "subscriber_id", "event_time", "wall_time", "lag_ms", "late", "observed_by"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": { "type": "string", "description": "event_id of the arrived fact entry" },
+    "family": { "type": "string", "enum": ["sim_changes", "device_changes", "roaming", "legal_basis"], "description": "The fact family that changed (all three sources). For roaming and legal_basis, current-state families, an arrival is a changed event_id." },
+    "purpose": { "type": "string", "pattern": "^dpv:[A-Za-z]+$", "description": "legal_basis only: the DPV purpose whose entry changed." },
+    "subscriber_id": { "type": "string" },
+    "event_time": { "$ref": "#/definitions/date", "description": "Source time (the entry's ts)." },
+    "wall_time": { "$ref": "#/definitions/date", "description": "Change event wallTime: cluster time of the merge's commit." },
+    "merge_time": { "$ref": "#/definitions/date", "description": "The record's merge_time.<family>; present only when this entry became the newest (not late)." },
+    "lag_ms": { "type": "integer", "description": "wall_time − event_time, signed, never clamped." },
+    "late": { "type": "boolean", "description": "Arrived behind a newer fact already on the record." },
+    "source": { "type": ["string", "null"] },
+    "observed_by": { "const": "lag-observer" },
+    "context": { "type": "string", "enum": ["induced_downtime"], "description": "Set afterwards by the propagation harness on its resume-phase observations: their lag includes a deliberate processor stop. /ops excludes them from headline percentiles and still draws them, labelled." }
+  }
+}

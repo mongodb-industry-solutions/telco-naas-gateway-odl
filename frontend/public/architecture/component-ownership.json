@@ -1,0 +1,86 @@
+[
+  {
+    "component": "API gateway / exposure platform",
+    "typical": "Apigee, Kong, Axway, WSO2; Ericsson/Nokia exposure",
+    "stance": "don't touch",
+    "how": "the front door stays; the gateway sits behind it as the serving and governance layer"
+  },
+  {
+    "component": "Consent management platform (CMP)",
+    "typical": "OneTrust, Didomi, in-house",
+    "stance": "don't touch",
+    "how": "we consume legal-basis changes as events; the CMP remains the system of record"
+  },
+  {
+    "component": "Network exposure function (NEF/SCEF)",
+    "typical": "3GPP T8/N33 implementations",
+    "stance": "don't touch",
+    "how": "we subscribe to monitoring events; one door, two sources (5G/4G)"
+  },
+  {
+    "component": "Provisioning / CRM / HSS-UDM",
+    "typical": "TMF-shaped order management, HSS",
+    "stance": "don't touch",
+    "how": "source-native order events; numbers at the edge, hashes in the store"
+  },
+  {
+    "component": "Billing / charging / settlement",
+    "typical": "TMF635 usage, charging systems",
+    "stance": "don't touch",
+    "how": "we emit rated usage; billing remains theirs"
+  },
+  {
+    "component": "Aggregator rail",
+    "typical": "Aduna, Vonage, Twilio",
+    "stance": "don't touch",
+    "how": "buyers via partner; attribution and callback at the rail"
+  },
+  {
+    "component": "Event bus",
+    "typical": "Kafka / MSK / Confluent",
+    "stance": "don't touch",
+    "how": "the standard door; topics per source"
+  },
+  {
+    "component": "Analytics / SIEM / observability",
+    "typical": "Grafana, Datadog, Splunk, Elastic",
+    "stance": "don't touch; feed",
+    "how": "the console renders its own telemetry; the operator's platforms read the same collections"
+  },
+  {
+    "component": "Network inventory / GIS (fixed access)",
+    "typical": "Netcracker, Amdocs, Granite, Smallworld; an external fiber-availability service",
+    "stance": "don't touch; request-time",
+    "how": "govern the call; keep nothing; readiness from the inventory version"
+  },
+  {
+    "component": "Network policy / admission (QoD)",
+    "typical": "PCF/NEF QoD; the IBN network-automation platform",
+    "stance": "don't touch; request-time",
+    "how": "book here, fulfil there; promised vs measured in the receipt"
+  },
+  {
+    "component": "Product catalogue",
+    "typical": "TMF620 catalogs",
+    "stance": "co-locate",
+    "how": "the gateway holds the sellable product definitions beside the facts; exports to the catalog"
+  },
+  {
+    "component": "Monetization / rating rules",
+    "typical": "rating engines",
+    "stance": "co-locate",
+    "how": "rating profile on the grant; usage emitted"
+  },
+  {
+    "component": "Per-API transformation function",
+    "typical": "bespoke integration per API",
+    "stance": "replace",
+    "how": "one pipeline per source system; projection in the pipeline; products are registry selections"
+  },
+  {
+    "component": "Agent runtime (new)",
+    "typical": "an assistant on the MongoDB MCP server, with its own Anthropic key",
+    "stance": "introduce",
+    "how": "reads the ledger through MCP read-only; never on the request or emission path"
+  }
+]

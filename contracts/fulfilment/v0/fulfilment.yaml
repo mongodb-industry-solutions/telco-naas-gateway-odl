@@ -1,0 +1,481 @@
+openapi: 3.0.3
+info:
+  title: Connectivity fulfilment interface
+  version: 0.1.0
+  description: |
+    The interface the Network Gateway calls on its fulfilment layer, the IBN network-automation platform, authored here
+    from IBN's own intent and feasibility tools, one operation per tool. The layer in use is set by `FULFILMENT_URL`,
+    never by code: an adapter over IBN's tools, or the deterministic fulfilment layer in `services/fulfilment_stub`
+    (its own synthetic inventory, IBN's intent lifecycle) for local runs. The interface is the shape the gateway needs
+    of any fulfilment layer.
+
+    | Operation | IBN tool |
+    |---|---|
+    | `POST /intents` | `submit_intent` |
+    | `GET /intents/{intentId}` | `get_intent` |
+    | `POST /intents/{intentId}/feasibility` | `check_feasibility` |
+    | `POST /intents/{intentId}/plan` | `propose_plan` |
+    | `POST /intents/{intentId}/activation` | `activate_plan` |
+    | `POST /intents/{intentId}/cancellation` | `cancel_intent` |
+    | `GET /qos-profiles` | the layer's published QoS profiles |
+    | `POST /intents/{intentId}/overlays` | a per-device priority overlay on an active intent |
+    | `GET /overlays/{overlayId}` | the overlay's state: `active`, or `expired` once past the duration the layer granted |
+    | `POST /overlays/{overlayId}/cancellation` | end an overlay (idempotent) |
+
+    **Deterministic.** Feasibility is a check against the layer's inventory, never a model's judgement; the gateway
+    calls the tools and never IBN's agent, so the hot path stays deterministic.
+
+    **Reasons name inventory** (an access node, a CPE). The gateway keeps them verbatim on its receipt and never lets
+    them leave: the buyer is given a declared outcome only (the allow-list rule).
+
+    **Overlays** (the Saturday rush): a till at an open store is given a QoS profile for a duration, effective
+    on request. It is a per-device priority overlay on an active intent. The layer admits or rejects (the terminal is unknown at the site, the site's priority queue is
+    full) and grants the duration: the gateway keeps its answer, and never asks whether a session is over until the
+    duration it was told has passed. A terminal is named by the buyer's own reference (`deviceRef`), never by a phone
+    number: numbers are hashed at the gateway's edge and go no further.
+
+    **Lifecycle** (IBN's): `submitted → feasible → planned → active`, and `cancelled` from any of them. A failed
+    feasibility check leaves the intent `submitted` with its reasons.
+servers:
+  - url: "{apiRoot}/v0"
+    variables:
+      apiRoot:
+        default: http://127.0.0.1:8640
+        description: The fulfilment layer's base URL (FULFILMENT_URL).
+paths:
+  /intents:
+    post:
+      operationId: submitIntent
+      summary: Submit an intent for a site's connectivity (submit_intent).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntentRequest"
+      responses:
+        "201":
+          description: The intent, `submitted`. The site is resolved by name; an unresolved site is found at the feasibility check.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Intent"
+        "400":
+          $ref: "#/components/responses/Problem"
+  /intents/{intentId}:
+    parameters:
+      - $ref: "#/components/parameters/intentId"
+    get:
+      operationId: getIntent
+      summary: The intent and its state (get_intent).
+      responses:
+        "200":
+          description: The intent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Intent"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /intents/{intentId}/feasibility:
+    parameters:
+      - $ref: "#/components/parameters/intentId"
+    post:
+      operationId: checkFeasibility
+      summary: Can the site meet the intent's targets, against the layer's inventory now (check_feasibility).
+      responses:
+        "200":
+          description: Feasible (the intent becomes `feasible`) or not (it stays `submitted`, with the reasons).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feasibility"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /intents/{intentId}/plan:
+    parameters:
+      - $ref: "#/components/parameters/intentId"
+    post:
+      operationId: proposePlan
+      summary: Commit a concrete plan for a feasible intent (propose_plan).
+      responses:
+        "200":
+          description: The plan; the intent becomes `planned`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /intents/{intentId}/activation:
+    parameters:
+      - $ref: "#/components/parameters/intentId"
+    post:
+      operationId: activatePlan
+      summary: Activate a planned intent (activate_plan).
+      responses:
+        "200":
+          description: The intent, `active`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Intent"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /intents/{intentId}/cancellation:
+    parameters:
+      - $ref: "#/components/parameters/intentId"
+    post:
+      operationId: cancelIntent
+      summary: Cancel an intent (cancel_intent).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelRequest"
+      responses:
+        "200":
+          description: The intent, `cancelled` (or as it already was, if it had ended).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Intent"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /qos-profiles:
+    get:
+      operationId: listQosProfiles
+      summary: The QoS profiles the layer publishes, with their own status and duration limits.
+      responses:
+        "200":
+          description: The published profiles.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QosProfiles"
+  /intents/{intentId}/overlays:
+    parameters:
+      - $ref: "#/components/parameters/intentId"
+    post:
+      operationId: createOverlay
+      summary: Give one terminal at an active site a QoS profile for a duration (a per-device priority overlay).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OverlayRequest"
+      responses:
+        "201":
+          description: The overlay, `active` with the duration the layer granted, or `rejected` with its reasons.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Overlay"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /overlays/{overlayId}:
+    parameters:
+      - $ref: "#/components/parameters/overlayId"
+    get:
+      operationId: getOverlay
+      summary: The overlay and its state now.
+      responses:
+        "200":
+          description: The overlay.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Overlay"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /overlays/{overlayId}/cancellation:
+    parameters:
+      - $ref: "#/components/parameters/overlayId"
+    post:
+      operationId: cancelOverlay
+      summary: End an overlay (idempotent).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelRequest"
+      responses:
+        "200":
+          description: The overlay, `ended` (or as it already was).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Overlay"
+        "404":
+          $ref: "#/components/responses/Problem"
+components:
+  parameters:
+    intentId:
+      name: intentId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^[A-Z]+-[0-9]+$
+    overlayId:
+      name: overlayId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^OVL-[0-9]+$
+  responses:
+    Problem:
+      description: An error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Service:
+      type: string
+      enum: [pos, guest_wifi, camera_uplink, kiosk, voip]
+    Targets:
+      type: object
+      additionalProperties: false
+      properties:
+        posLatencyMs:
+          type: number
+          exclusiveMinimum: 0
+        availabilityPct:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+        segmentation:
+          type: string
+          enum: [strict, relaxed]
+        kioskCount:
+          type: integer
+          minimum: 1
+    CancelRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+    IntentRequest:
+      type: object
+      additionalProperties: false
+      required: [siteName]
+      properties:
+        siteName:
+          type: string
+          minLength: 1
+          description: The site, as the layer knows it ('<City> <District>').
+        customer:
+          type: string
+        services:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Service"
+        targets:
+          $ref: "#/components/schemas/Targets"
+        requestRef:
+          type: string
+          description: The gateway's own reference for the order (its site order id), kept by the layer as the intent's raw text.
+    Intent:
+      type: object
+      required: [intentId, state, siteName]
+      properties:
+        intentId:
+          type: string
+          pattern: ^[A-Z]+-[0-9]+$
+        state:
+          type: string
+          enum: [submitted, feasible, planned, active, cancelled, closed]
+        siteName:
+          type: string
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/Service"
+        targets:
+          $ref: "#/components/schemas/Targets"
+        planRef:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        activatedAt:
+          type: string
+          format: date-time
+    Reason:
+      type: object
+      required: [code, target, detail]
+      properties:
+        code:
+          type: string
+          enum: [SITE_UNRESOLVED, NO_ACCESS_NODE, NO_EVPN, NO_UPLINK, UPLINK_CAPACITY, NO_DSCP_CPE]
+        target:
+          type: string
+          enum: [site, segmentation, pos_latency_ms, availability_pct, capacity]
+          description: Which of the intent's targets the reason concerns.
+        detail:
+          type: string
+          description: The layer's own words; they name its inventory.
+    Feasibility:
+      type: object
+      required: [intentId, feasible, state, reasons]
+      properties:
+        intentId:
+          type: string
+        feasible:
+          type: boolean
+        state:
+          type: string
+          enum: [submitted, feasible]
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reason"
+        estimatedMbps:
+          type: integer
+          minimum: 0
+        checkedAt:
+          type: string
+          format: date-time
+    Plan:
+      type: object
+      required: [intentId, planRef, state]
+      properties:
+        intentId:
+          type: string
+        planRef:
+          type: string
+          description: The plan's reference (IBN's `PLAN-<intent>-<timestamp>`), kept on the gateway's receipt.
+        template:
+          type: string
+        estimatedMbps:
+          type: integer
+        state:
+          type: string
+          enum: [planned]
+    QosProfile:
+      type: object
+      required: [name, status, minDurationSeconds, maxDurationSeconds]
+      properties:
+        name:
+          type: string
+          pattern: "^[a-zA-Z0-9_.-]+$"
+        description:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE, DEPRECATED]
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 100
+        packetDelayBudgetMs:
+          type: integer
+          minimum: 1
+        minDurationSeconds:
+          type: integer
+          minimum: 1
+        maxDurationSeconds:
+          type: integer
+          minimum: 1
+    QosProfiles:
+      type: object
+      required: [profiles]
+      properties:
+        profiles:
+          type: array
+          items:
+            $ref: "#/components/schemas/QosProfile"
+    OverlayRequest:
+      type: object
+      additionalProperties: false
+      required: [deviceRef, profile, durationSeconds]
+      properties:
+        deviceRef:
+          type: string
+          minLength: 1
+          description: The buyer's own reference for the terminal (its site registry), as the layer knows it. Never a phone number.
+        profile:
+          type: string
+        durationSeconds:
+          type: integer
+          minimum: 1
+          description: The duration asked for; the layer grants the same or another within the profile's limits.
+        applicationServer:
+          type: object
+          description: The application server the flow goes to, as the buyer gave it.
+        requestRef:
+          type: string
+          description: The gateway's own reference for the session.
+    OverlayReason:
+      type: object
+      required: [code, target, detail]
+      properties:
+        code:
+          type: string
+          enum: [DEVICE_UNKNOWN, PROFILE_NOT_OFFERED, DEVICE_ALREADY_PRIORITISED, OVERLAY_CAPACITY]
+        target:
+          type: string
+          enum: [device, profile, capacity]
+        detail:
+          type: string
+          description: The layer's own words; they name its inventory.
+    Overlay:
+      type: object
+      required: [overlayId, intentId, deviceRef, profile, state]
+      properties:
+        overlayId:
+          type: string
+          pattern: ^OVL-[0-9]+$
+        intentId:
+          type: string
+        deviceRef:
+          type: string
+        profile:
+          type: string
+        state:
+          type: string
+          enum: [active, rejected, ended, expired]
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverlayReason"
+        grantedDurationSeconds:
+          type: integer
+          minimum: 1
+        startedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+    Problem:
+      type: object
+      required: [status, code, message]
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        message:
+          type: string

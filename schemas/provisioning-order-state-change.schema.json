@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/provisioning-order-state-change.schema.json",
+  "title": "Provisioning payload — TM Forum product-order state-change notification (documented subset)",
+  "description": "Envelope payload for source=provisioning, event_type=sim_change or forwarding_change (an order on the call-forwarding service, its item's forwardingType characteristics the active types), schema_version=2. Source-native: the ingest pipeline projects it to the fact fields. Field names from TMF622 Product Ordering v4.0.0 (tmforum-apis/TMF622_ProductOrder swagger, read 2026-10-09); a subset, not the full schema. Identifiers are hashed at the edge: the ICCID characteristic carries sha256 hex, never the raw ICCID.",
+  "type": "object",
+  "required": ["eventId", "eventTime", "eventType", "event"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "eventTime": { "type": "string", "format": "date-time", "description": "When the notification was generated." },
+    "eventType": { "const": "ProductOrderStateChangeEvent" },
+    "event": {
+      "type": "object",
+      "required": ["productOrder"],
+      "properties": {
+        "productOrder": {
+          "type": "object",
+          "required": ["id", "state", "orderDate", "completionDate", "channel", "relatedParty", "productOrderItem"],
+          "properties": {
+            "id": { "type": "string" },
+            "state": {
+              "type": "string",
+              "enum": ["acknowledged", "rejected", "pending", "held", "inProgress", "cancelled", "completed", "failed", "partial", "assessingCancellation", "pendingCancellation"],
+              "description": "TMF622 ProductOrderStateType. Only `completed` becomes a fact."
+            },
+            "orderDate": { "type": "string", "format": "date-time" },
+            "completionDate": { "type": "string", "format": "date-time", "description": "When the SIM change became true at the source; the adapter copies it to the envelope's event_time." },
+            "channel": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id"],
+                "properties": {
+                  "id": { "type": "string", "description": "Stable channel code; the projection keys on this (TMF622 RelatedChannel: id required)." },
+                  "name": { "type": "string", "description": "Display name; informational only, never projected on." },
+                  "role": { "type": "string" }
+                }
+              }
+            },
+            "relatedParty": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "@referredType"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "role": { "type": "string" },
+                  "@referredType": { "type": "string" }
+                }
+              }
+            },
+            "productOrderItem": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id", "action"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "action": { "type": "string", "enum": ["add", "modify", "delete", "noChange"] },
+                  "state": { "type": "string" },
+                  "product": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "productCharacteristic": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["name", "value"],
+                          "properties": {
+                            "name": { "type": "string" },
+                            "valueType": { "type": "string" },
+                            "value": { "type": "string", "description": "An identifier (ICCID) hashed at the edge (sha256 hex); a forwardingType is CAMARA Call Forwarding Signal's type name." }
+                          },
+                          "allOf": [
+                            { "if": { "properties": { "name": { "const": "ICCID" } } },
+                              "then": { "properties": { "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } } },
+                            { "if": { "properties": { "name": { "const": "forwardingType" } } },
+                              "then": { "properties": { "value": { "type": "string", "enum": ["unconditional", "conditional_busy", "conditional_not_reachable", "conditional_no_answer"] } } },
+                              "else": { "properties": { "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } } }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

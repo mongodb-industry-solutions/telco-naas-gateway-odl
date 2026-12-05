@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/consent-change-payload.schema.json",
+  "title": "consent.changes envelope payload — one consent-platform change, as the receiver publishes it",
+  "description": "The consent platform's webhook (consent-change-notification.schema.json) without its subject: the receiver tokenises the subject into the envelope's subject.msisdn_hash, so no identifier of the person travels in the payload. The consent-changes processor projects legal_basis.<purpose> = {basis, status, version, ts} from this.",
+  "type": "object",
+  "required": ["eventId", "eventTime", "purpose", "basis", "status", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "eventId": { "type": "string", "minLength": 1, "description": "The platform's id; the envelope's event_id is consent:<eventId>." },
+    "eventTime": { "type": "string", "format": "date-time" },
+    "purpose": { "type": "string", "pattern": "^dpv:[A-Za-z]+$" },
+    "basis": { "type": "string", "enum": ["consent", "contract", "legitimate_interest"] },
+    "status": { "type": "string", "enum": ["granted", "withdrawn", "expired"] },
+    "version": { "type": "string", "minLength": 1 },
+    "application": { "type": "string" }
+  }
+}

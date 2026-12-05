@@ -1,0 +1,246 @@
+/* The earlier landing page: full screen, one column, VIA tokens only (the console is light-only, globals.css) */
+.frame {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 24px 32px;
+}
+
+.head {
+  position: relative;
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--via-color-text-primary);
+}
+
+.skip {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.body {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+/* five steps: filled up to the current page */
+.progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  height: 10px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 2px;
+  background: var(--via-color-background-primary, #fff);
+}
+
+.progress li.done {
+  background: var(--via-color-text-primary);
+  border-color: var(--via-color-text-primary);
+}
+
+.panel {
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--via-color-background-primary, #fff);
+}
+
+.panelTitle {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--via-color-border-secondary, #e8edeb);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.column {
+  padding: 4px 16px;
+  border-left: 1px solid var(--via-color-border-secondary, #e8edeb);
+}
+
+.column:first-child {
+  border-left: 0;
+}
+
+.column h3 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.column p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* the body text sits under the panel, in the page's own scroll: long pages scroll as little as they must */
+.text {
+  font-size: 14px;
+  line-height: 22px;
+  /* centred under the diagram, in a readable column */
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* a list keeps its bullets, set inside the centred lines */
+.frame .text ul {
+  padding-left: 0;
+  list-style-position: inside;
+  align-items: center;
+}
+
+.foot {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav {
+  min-width: 160px;
+}
+
+/* page 6 */
+.watch {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cardHead {
+  padding: 16px;
+  text-align: center;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 12px;
+  background: var(--via-color-background-primary, #fff);
+}
+
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tileCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.tileButton {
+  width: 100%;
+}
+
+.io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ioPanels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+
+.ioPanel {
+  min-width: 0;
+  max-height: 300px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+}
+
+.roundTrip {
+  padding: 12px 16px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+}
+
+.caption {
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .columns,
+  .cards,
+  .io,
+  .ioPanels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .column {
+    border-left: 0;
+    border-top: 1px solid var(--via-color-border-secondary, #e8edeb);
+  }
+
+  .column:first-child {
+    border-top: 0;
+  }
+}
+
+.roundTrip dl {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+
+.roundTrip dd {
+  margin-bottom: 8px;
+}

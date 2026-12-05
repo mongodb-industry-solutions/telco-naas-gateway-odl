@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/sites.schema.json",
+  "title": "sites — the buyer's registered sites",
+  "description": "An organisation's own sites, as the buyer knows them: a reference, a name and the region where its capacity is budgeted. The operator's inventory (access nodes, uplinks, CPEs) stays in the fulfilment layer and never appears here. The layer resolves a site by its name.",
+  "type": "object",
+  "required": ["site_ref", "organisation_id", "name", "area", "status"],
+  "properties": {
+    "_id": {},
+    "site_ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The buyer's reference for the site, on the wire." },
+    "organisation_id": { "type": "string", "description": "The buyer's organisation: a site belongs to it, and only its applications may order for it." },
+    "name": { "type": "string", "description": "As the fulfilment layer knows the site." },
+    "area": { "type": "string", "description": "The region of its capacity budget." },
+    "status": { "type": "string", "enum": ["active", "closed"] },
+    "devices": {
+      "type": "array", "uniqueItems": true,
+      "description": "The terminals the buyer registers at this site: a device is at the buyer's own site when a site of its organisation holds it. Held by hash only: the number is hashed at the gateway's edge and never stored.",
+      "items": {
+        "type": "object", "required": ["device_ref", "msisdn_hash"], "additionalProperties": false,
+        "properties": {
+          "device_ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The buyer's own reference for the terminal; the only name the fulfilment layer is given." },
+          "msisdn_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the terminal's E.164 number." }
+        }
+      }
+    }
+  }
+}

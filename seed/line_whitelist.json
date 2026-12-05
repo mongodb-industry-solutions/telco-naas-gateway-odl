@@ -1,0 +1,12 @@
+[
+  {"subscriber_id": "sub-000001", "msisdn_hash": "d867b6540ac8db72d860d67d3d612a1621adcf3277573e9299be1153b6d0de15", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000002", "msisdn_hash": "a763b9ae0356c0a754936e37f3ec6f90c81d6badf9ceceaeee1bc0f3255cfb7a", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000003", "msisdn_hash": "e524a95904b1cde8321c77aa36dbccb5ad8b0a7313ee16c97bc2f0fbb93d8cce", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000004", "msisdn_hash": "98bea9e540c0f1fc61147d172d3d56500eae759b86bc43eab66c251144c4b8ea", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000005", "msisdn_hash": "9060bcee3fa36fe7829718998694420991e6e353051759a19ecd015f76466ff4", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000006", "msisdn_hash": "c400d075965a2d4e212e87047ab3a76b0a96696b0bb13f91134a48dfe4e73f17", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000007", "msisdn_hash": "de5e4d7130edb233e375b398149a8eb61a7085d3d3c0944ce630fce80bf62e27", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000008", "msisdn_hash": "e81dfcd8dbfed4444fcb51be14ada3b085c79c463e55c6a2e55d16b527bcda7d", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000009", "msisdn_hash": "d26d01aaa5d9114457d4d5f82c9159a60d865fea009305cc201b3f622105b9d0", "reason": "narrative set: stands in for the developers' whitelisted numbers"},
+  {"subscriber_id": "sub-000010", "msisdn_hash": "8538d54b183f9bfec20a5a6a8ceaef65fef1fb3e131cc849ead0197a04295af0", "reason": "narrative set: stands in for the developers' whitelisted numbers"}
+]

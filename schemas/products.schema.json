@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/products.schema.json",
+  "title": "products — the catalog; one document per product version (TMF931 ApiProduct emit-able)",
+  "description": "A product never returns a judgment. fields[] may only reference field_registry entries whose exposure_forms ≠ [], and a derive_only field only through a declared derivation (cross-collection rules enforced by the desk service, services/desk; not expressible here). The desk is the only writer of products.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] }
+  },
+  "required": ["product_id", "name", "family", "kind", "camara_api", "api_version", "contract_mode", "tier", "delivery",
+               "fields", "purpose", "legal_basis_required", "freshness", "status", "price", "environments", "source_dependencies"],
+  "properties": {
+    "_id": {},
+    "product_id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string", "description": "What the product answers, in the operator's words (the Studio's Product step)." },
+    "product_line": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$",
+      "description": "One catalog entry per tier, grouped by product line. The Studio composes and shows a product line's tiers together (/studio/{line}/…); the portfolio stacks them under one card. The ids new and registry are reserved." },
+    "origin": {
+      "type": "object", "required": ["kind"], "additionalProperties": false,
+      "description": "Where the product came from. seed: the seed files, reloaded at every Set-up. studio: composed at the desk in a session, kept or discarded at Clear; a kept product says when it was composed.",
+      "properties": {
+        "kind": { "type": "string", "enum": ["seed", "studio"] },
+        "session_id": { "type": "string" },
+        "composed_at": { "$ref": "#/definitions/date" },
+        "kept_at": { "$ref": "#/definitions/date" }
+      }
+    },
+    "derivations": {
+      "type": "array", "description": "Declared derivations (services/answer/adapters): the only way a derive_only field leaves, as what the derivation produces, never the field.",
+      "items": { "type": "object", "required": ["derivation_id", "field_id"], "additionalProperties": false,
+                 "properties": { "derivation_id": { "type": "string" }, "field_id": { "type": "string" } } }
+    },
+    "field_forms": {
+      "type": "object", "description": "Operator-defined products: the exposure form each selected field leaves in (one of the field's registry exposure_forms; bucketed is not offered yet).",
+      "additionalProperties": { "type": "string", "enum": ["raw", "boolean"] }
+    },
+    "family": { "type": "string", "enum": ["identity-fraud", "device", "consent", "connectivity-quality", "fixed-access"] },
+    "kind": { "type": "string", "enum": ["request", "subscription", "action"] },
+    "camara_api": {
+      "type": ["string", "null"],
+      "enum": ["sim-swap", "sim-swap-subscriptions", "device-swap", "device-roaming-status", "consent-info", "call-forwarding-signal", "quality-on-demand", "qos-profiles", null],
+      "description": "null for operator-defined products."
+    },
+    "operator_api": { "type": "string", "enum": ["fiber-availability", "site-connectivity"],
+      "description": "An operator-defined API with its own authored contract (contracts/gateway/<api>/<pin>/), not one generated from the fields; its adapter answers it. camara_api is null: it is not a CAMARA API." },
+    "source_mode": { "type": "string", "enum": ["stored", "request_time"],
+      "description": "stored (the default) answers from the product-scoped fact record; request_time governs a call to the system of record at the answer and projects its response; the gateway stores the receipt, never the source's data." },
+    "api_version": { "type": "string", "description": "The pin, e.g. r3.3 (contracts/camara/<api>/<pin>/)." },
+    "contract_mode": { "type": "string", "enum": ["standard-locked", "extension", "operator-defined"] },
+    "extension_fields": {
+      "type": "array", "description": "Declared, versioned; never silently added.",
+      "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "field_id": { "type": "string" }, "since_release": { "type": "string" } } }
+    },
+    "extension_errors": {
+      "type": "array",
+      "description": "Error codes the product returns beyond its CAMARA operations' declared ones: declared, versioned, never silently added. None may describe the subscriber: a refusal's reason lives on the receipt, never on the wire.",
+      "items": {
+        "type": "object", "required": ["status", "code", "meaning"], "additionalProperties": false,
+        "properties": {
+          "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+          "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)?$" },
+          "meaning": { "type": "string" },
+          "since_release": { "type": "string" }
+        }
+      }
+    },
+    "tier": { "type": "string", "enum": ["standard", "premium", "event", "action"] },
+    "delivery": { "type": "string", "enum": ["pull", "push", "action"] },
+    "event_type": { "type": "string", "description": "Subscription products: the CAMARA event type delivered." },
+    "event_types": {
+      "type": "array", "maxItems": 8,
+      "description": "Push products that fire on more than one family: the event type per family (one entry per family). `event_type` stays the standard type (CAMARA's, `swapped`); a subscription lists the types it wants, each one of these. A product with no list has one type, `event_type`.",
+      "items": {
+        "type": "object", "required": ["family", "type"], "additionalProperties": false,
+        "properties": { "family": { "type": "string" }, "type": { "type": "string" } }
+      }
+    },
+    "fields": { "type": "array", "items": { "type": "string" }, "description": "Allow-list of field_registry ids. Nothing outside it can leave." },
+    "purpose": { "type": "string", "description": "W3C DPV purpose, e.g. dpv:FraudPreventionAndDetection." },
+    "legal_basis_required": { "type": "string", "enum": ["consent", "contract", "legitimate_interest"] },
+    "freshness": {
+      "type": "object", "required": ["behaviour", "disclose_as_of"], "additionalProperties": false,
+      "description": "An operator extension: CAMARA defines no freshness SLA for state APIs (maxAge is a look-back window).",
+      "properties": {
+        "objective_watermark_age_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "behaviour": { "type": "string", "enum": ["best_effort", "answer_marked", "refuse_if_stale", "deliver_marked"],
+          "description": "The product's default when its facts are beyond the objective. best_effort: always answers, no objective, the as-of on the receipt. answer_marked: always answers; beyond the objective the answer says so (dataStatus STALE, watermarkAgeMs). refuse_if_stale: refuses with the product's declared 503 rather than answer stale. A grant may override answer_marked / refuse_if_stale (grants.freshness_behaviour). The currency of authorization inputs (the consent feed) is not a product setting: it protects the subscriber for every product. deliver_marked (push products): a push always delivers; lateness is visible in the event's own time, the receipt carries readiness, and a premium event carries dataStatus (CURRENT, or STALE with watermarkAgeMs)." },
+        "disclose_as_of": { "type": "boolean" }
+      }
+    },
+    "status": { "type": "string", "enum": ["draft", "validated", "sandbox", "certified", "live", "retired", "quarantined"] },
+    "release": {
+      "type": "object", "required": ["release_id"],
+      "properties": {
+        "release_id": { "type": "string" },
+        "based_on": { "type": ["string", "null"] },
+        "validated_at": { "$ref": "#/definitions/date" },
+        "promoted_at": { "$ref": "#/definitions/date" },
+        "approvals": { "type": "array", "items": { "type": "object" } },
+        "checks": {
+          "type": "array", "description": "The last Validate's checks: each blocking or a warning, passed or not, with its reason.",
+          "items": { "type": "object", "required": ["check", "passed"],
+                     "properties": { "check": { "type": "string" }, "passed": { "type": "boolean" }, "blocking": { "type": "boolean" },
+                                     "reason": { "type": "string" }, "step": { "type": "string" } } }
+        }
+      }
+    },
+    "price": {
+      "type": "object", "required": ["amount", "currency", "unit"],
+      "properties": {
+        "amount": { "type": "number" }, "currency": { "type": "string" },
+        "unit": { "type": "string", "enum": ["per_call", "per_successful_answer", "per_acknowledged_delivery", "per_session_minute"] }
+      }
+    },
+    "rating_profile": { "type": "string" },
+    "quota_default": { "type": "object", "properties": { "limit": { "type": "integer" }, "window": { "type": "string", "enum": ["minute", "hour", "day"] } } },
+    "environments": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/environment" } },
+    "source_dependencies": { "type": "array", "items": { "type": "string" }, "description": "source_dependencies.dependency_id values." },
+    "created_at": { "$ref": "#/definitions/date" }
+  },
+  "allOf": [
+    { "if": { "properties": { "freshness": { "type": "object", "properties": { "behaviour": { "const": "deliver_marked" } }, "required": ["behaviour"] } }, "required": ["freshness"] },
+      "then": { "properties": { "delivery": { "const": "push" } }, "required": ["delivery"] },
+      "description": "deliver_marked is a push behaviour; answer_marked / refuse_if_stale / best_effort are for answers." }
+  ]
+}

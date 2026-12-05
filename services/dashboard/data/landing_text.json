@@ -1,0 +1,87 @@
+{
+  "opportunity": {
+    "heading": "Monetizing operational intelligence is a multi-million revenue opportunity for Telecom CSPs.",
+    "blocks": [
+      {
+        "p": [
+          "Telecom providers are exploring differentiated intelligence/data services, beyond standard network APIs. A few key challenges stand in the way:"
+        ]
+      },
+      {
+        "ul": [
+          [
+            "Data fragmentation across silos"
+          ],
+          [
+            "Risk to operational systems from external request traffic"
+          ],
+          [
+            "Rise of agentic callers, requiring identity and governance enforcement per call"
+          ]
+        ]
+      }
+    ]
+  },
+  "unified": {
+    "heading": "With a unified data layer, telecom CSPs can overcome these hurdles.",
+    "blocks": [
+      {
+        "ul": [
+          [
+            "Unify OSS and BSS data in real time to enable high-margin premium data services"
+          ],
+          [
+            "Offload query traffic from core systems"
+          ],
+          [
+            "Unify subscriber and customer context for governed, auditable transactions in modern AI workloads"
+          ],
+          [
+            "Enable event-based alerting"
+          ]
+        ]
+      }
+    ]
+  },
+  "architecture": {
+    "heading": "The Gateway ODL",
+    "blocks": [
+      {
+        "p": [
+          "An Operational Data Layer built on MongoDB allows CSPs to turn fragmented network assets into a portfolio of data products while insulating core operational systems."
+        ]
+      },
+      {
+        "ul": [
+          [
+            "Unified subscriber documents through the document model"
+          ],
+          [
+            "Per-customer identity and usage policies"
+          ],
+          [
+            "Real-time sync with operational source systems enables event-driven architecture"
+          ]
+        ]
+      },
+      {
+        "p": [
+          "With that, new monetization opportunities emerge through new data product catalogs:"
+        ]
+      },
+      {
+        "ul": [
+          [
+            "Operator-defined premium products, adding detail to existing CAMARA standard shapes"
+          ],
+          [
+            "Subscription-based notification products, for proactive alerting"
+          ],
+          [
+            "Action APIs like Quality on Demand, opening network capabilities as a service"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 520" width="1440" height="520" role="img" aria-label="How it works today: a customer reaches the operator's API management directly or through an aggregator, then several systems" font-family="Euclid Circular A, Helvetica, Arial, sans-serif">
+<title>How it works today: a customer reaches the operator's API management directly or through an aggregator, then several systems</title>
+<defs><marker id="m3D4F58" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3D4F58"/></marker><marker id="m3D4F58s" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#3D4F58"/></marker><marker id="m889397" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#889397"/></marker><marker id="m889397s" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#889397"/></marker></defs>
+<rect width="1440" height="520" fill="#FFFFFF"/>
+<rect x="40" y="196" width="240" height="96" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="69" cy="244" r="15" fill="#E8EDEB"/><g transform="translate(60,235) scale(1.125)" fill="#3D4F58"><path d="M1 2a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v13H6v-2H4v2H1v-4h4.5a.5.5 0 0 0 0-1H1V8h4.5a.5.5 0 0 0 0-1H1V5h4.5a.5.5 0 0 0 0-1H1zm8 9h4.5a.5.5 0 0 0 0-1H9V8h4.5a.5.5 0 0 0 0-1H9V5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v10h-2v-2h-2v2H9z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="94" y="239.75" font-size="15" font-weight="700" fill="#001E2B">External customer</text>
+<text x="94" y="257.25" font-size="12.5" font-weight="400" fill="#3D4F58">its applications</text>
+<rect x="360" y="50" width="290" height="96" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5" stroke-dasharray="6 4"/>
+<circle cx="389" cy="98" r="15" fill="#E8EDEB"/><g transform="translate(380,89) scale(1.125)" fill="#3D4F58"><path d="M9.333 4.19a1.276 1.276 0 1 1-2.552 0 1.276 1.276 0 0 1 2.552 0m-.32 3.045A3.192 3.192 0 0 0 8.058 1 3.19 3.19 0 0 0 7.1 7.235v1.627l-1.706.984a3.19 3.19 0 1 0 .924 1.677l1.732-1 1.642.948a3.192 3.192 0 0 0 5.88 2.28 3.19 3.19 0 0 0-4.928-3.94l-1.63-.942zm3.158 6.025a1.276 1.276 0 1 1 1.276-2.21 1.276 1.276 0 0 1-1.276 2.21M2.086 11.517a1.276 1.276 0 1 0 2.21 1.276 1.276 1.276 0 0 0-2.21-1.276" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="414" y="85" font-size="15" font-weight="700" fill="#001E2B">Aggregator (optional)</text>
+<text x="414" y="102.5" font-size="12.5" font-weight="400" fill="#3D4F58">Aduna · Vonage · Infobip</text>
+<text x="414" y="120" font-size="12.5" font-weight="400" fill="#3D4F58">sends a TMF931 order</text>
+<rect x="360" y="340" width="290" height="84" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="389" cy="382" r="15" fill="#E8EDEB"/><g transform="translate(380,373) scale(1.125)" fill="#3D4F58"><path d="M5 6a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5A.5.5 0 0 1 5 6M5.5 7.5a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/><path d="M3 2.5a1 1 0 0 0-1 1v7.813l-.29.49a1 1 0 0 0-.068.1L1 13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1l-.642-1.096a1 1 0 0 0-.067-.1L14 11.313V3.5a1 1 0 0 0-1-1zM12.5 4h-9v6.5h9z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="414" y="377.75" font-size="15" font-weight="700" fill="#001E2B">Developer portal</text>
+<text x="414" y="395.25" font-size="12.5" font-weight="400" fill="#3D4F58">the direct path to the CSP</text>
+<rect x="730" y="196" width="260" height="96" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="759" cy="244" r="15" fill="#E8EDEB"/><g transform="translate(750,235) scale(1.125)" fill="#3D4F58"><path d="M6.015 10.03c.652 0 1.267-.155 1.811-.43l1.512 1.51-.921.921a.67.67 0 0 0 0 .946l.827.827a.67.67 0 0 0 .946 0l.92-.92.75.749a1.254 1.254 0 0 0 1.773-1.773L9.599 7.827a4.015 4.015 0 1 0-3.584 2.204m-.753-3.513a1.255 1.255 0 1 0 0-2.51 1.255 1.255 0 0 0 0 2.51" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="784" y="231" font-size="15" font-weight="700" fill="#001E2B">API management</text>
+<text x="784" y="248.5" font-size="12.5" font-weight="400" fill="#3D4F58">Apigee · Kong · Gravitee</text>
+<text x="784" y="266" font-size="12.5" font-weight="400" fill="#3D4F58">keys · rate limits</text>
+<rect x="1060" y="24" width="340" height="470" rx="14" fill="#F4F6F5" fill-opacity="0.55" stroke="#C1C7C6" stroke-width="1.25" stroke-dasharray="6 5"/>
+<text x="1076" y="48" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">THE OPERATOR'S SYSTEMS</text>
+<rect x="1076" y="60" width="308" height="60" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="1090" y="85.25" font-size="14" font-weight="700" fill="#001E2B">Exposure function</text>
+<text x="1090" y="102.75" font-size="12.5" font-weight="400" fill="#3D4F58">Nokia · Ericsson</text>
+<rect x="1076" y="132" width="308" height="60" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="1090" y="157.25" font-size="14" font-weight="700" fill="#001E2B">Consent platform</text>
+<text x="1090" y="174.75" font-size="12.5" font-weight="400" fill="#3D4F58">OneTrust · ForgeRock</text>
+<rect x="1076" y="204" width="308" height="60" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="1090" y="229.25" font-size="14" font-weight="700" fill="#001E2B">Provisioning · CRM</text>
+<text x="1090" y="246.75" font-size="12.5" font-weight="400" fill="#3D4F58">Amdocs · Netcracker · Ericsson</text>
+<rect x="1076" y="276" width="308" height="60" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="1090" y="301.25" font-size="14" font-weight="700" fill="#001E2B">Billing and mediation</text>
+<text x="1090" y="318.75" font-size="12.5" font-weight="400" fill="#3D4F58">rating</text>
+<rect x="1076" y="348" width="308" height="60" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="1090" y="373.25" font-size="14" font-weight="700" fill="#001E2B">Product catalog</text>
+<text x="1090" y="390.75" font-size="12.5" font-weight="400" fill="#3D4F58">in BSS</text>
+<rect x="1076" y="420" width="308" height="60" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<text x="1090" y="445.25" font-size="14" font-weight="700" fill="#001E2B">Data platform</text>
+<text x="1090" y="462.75" font-size="12.5" font-weight="400" fill="#3D4F58">Ericsson Telco DataOps · K2view</text>
+<path d="M160,196 L160,98 L356,98" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M650,98 L860,98 L860,192" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<text x="755" y="90" font-size="12" font-weight="400" fill="#5C6C75" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">TMF931</text>
+<path d="M160,292 L160,382 L356,382" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M650,382 L860,382 L860,296" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M990,244 L1030,244 L1030,90 L1072,90" fill="none" stroke="#889397" stroke-width="1.2" marker-end="url(#m889397)"/>
+<path d="M990,244 L1030,244 L1030,162 L1072,162" fill="none" stroke="#889397" stroke-width="1.2" marker-end="url(#m889397)"/>
+<path d="M990,244 L1030,244 L1030,234 L1072,234" fill="none" stroke="#889397" stroke-width="1.2" marker-end="url(#m889397)"/>
+<path d="M990,244 L1030,244 L1030,306 L1072,306" fill="none" stroke="#889397" stroke-width="1.2" marker-end="url(#m889397)"/>
+<path d="M990,244 L1030,244 L1030,378 L1072,378" fill="none" stroke="#889397" stroke-width="1.2" marker-end="url(#m889397)"/>
+<path d="M990,244 L1030,244 L1030,450 L1072,450" fill="none" stroke="#889397" stroke-width="1.2" marker-end="url(#m889397)"/>
+<path d="M726,244 L284,244" fill="none" stroke="#3D4F58" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m3D4F58)"/>
+<text x="505" y="236" font-size="12" font-weight="400" fill="#5C6C75" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">the answer, back the same way</text>
+<text x="720" y="506" font-size="13" font-weight="400" fill="#3D4F58" text-anchor="middle">Each platform keeps its own copy of the facts it needs, on its own clock.</text>
+</svg>

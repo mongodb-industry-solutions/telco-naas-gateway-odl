@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/subscriptions.schema.json",
+  "title": "subscriptions — push instances, one device per subscription",
+  "description": "callback is the CSP-visible destination: the CAMARA sink given at creation, or buyers.callback for a seeded subscription; owned by the partner for applications routed via a partner. A push always delivers: the product's freshness behaviour is deliver_marked, and subscriptions.freshness_behaviour is retired. Created by the CAMARA subscriptions API or the seeds, through one function (services/answer/subscriptions.py).",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    }
+  },
+  "required": ["subscription_id", "grant_id", "application_id", "product_id", "subscriber_id", "event_type", "callback", "environment", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {},
+    "subscription_id": { "type": "string" },
+    "grant_id": { "type": "string" },
+    "application_id": { "type": "string" },
+    "partner_id": { "type": "string" },
+    "product_id": { "type": "string" },
+    "subscriber_id": { "type": "string" },
+    "event_type": { "type": "string", "description": "The product's standard type; with no `event_types`, the one type subscribed to." },
+    "event_types": {
+      "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "type": "string" },
+      "description": "The event types the application asked for (one or more of the product's types): which events it receives. Not a consent mechanism: the one purpose and its legal basis govern every type. Absent: the product's `event_type` only."
+    },
+    "callback": {
+      "type": "object", "required": ["url", "owner"], "additionalProperties": false,
+      "description": "Copied from buyers.callback when the subscription is created.",
+      "properties": {
+        "url": { "type": "string" },
+        "owner": { "type": "string", "enum": ["application", "partner"] }
+      }
+    },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "expires": { "$ref": "#/definitions/date" },
+    "max_events": { "type": "integer", "minimum": 1 },
+    "events_sent": { "type": "integer", "minimum": 0 },
+    "created_at": { "$ref": "#/definitions/date" },
+    "created_via": { "type": "string", "enum": ["api", "seed"] },
+    "sink_credential": {
+      "type": "object", "required": ["type", "access_token", "expires"], "additionalProperties": false,
+      "description": "CAMARA sinkCredential (ACCESSTOKEN, bearer): sent as the callback's Authorization header; never returned by the API.",
+      "properties": { "type": { "const": "ACCESSTOKEN" }, "access_token": { "type": "string" }, "expires": { "$ref": "#/definitions/date" } }
+    },
+    "ended": {
+      "type": "object", "required": ["reason", "at"], "additionalProperties": false,
+      "description": "Why and when the subscription ended (CAMARA TerminationReason); `notified` once the subscription-ended event has been sent by the emission service.",
+      "properties": {
+        "reason": { "type": "string", "enum": ["MAX_EVENTS_REACHED", "NETWORK_TERMINATED", "SUBSCRIPTION_EXPIRED", "ACCESS_TOKEN_EXPIRED", "SUBSCRIPTION_DELETED"] },
+        "at": { "$ref": "#/definitions/date" },
+        "notified": { "type": "object", "properties": { "at": { "$ref": "#/definitions/date" }, "http_status": { "type": ["integer", "null"] }, "skipped": { "type": "string" } } }
+      }
+    },
+    "notification_state": {
+      "type": "object",
+      "description": "The hysteresis guard: the last state notified, so an unchanged state is not re-sent.",
+      "properties": { "last_state": {}, "last_sent_ts": { "$ref": "#/definitions/date" } }
+    },
+    "status": { "type": "string", "enum": ["active", "expired", "terminated"] }
+  }
+}

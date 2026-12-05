@@ -1,0 +1,98 @@
+[
+  { "$source": {
+      "connectionName": "{{kafka_connection}}",
+      "topic": "nef.monitoring",
+      "config": { "auto_offset_reset": "earliest" } } },
+
+  { "$set": { "_check": "envelope" } },
+  { "$validate": {
+      "validator": { "$jsonSchema": {
+        "required": ["event_id", "source", "event_type", "event_time", "received_time", "subject", "environment", "payload", "schema_version"],
+        "properties": {
+          "event_id": { "bsonType": "string", "pattern": "^nef:" },
+          "source": { "enum": ["nef", "scef"] },
+          "event_type": { "bsonType": "string" },
+          "event_time": { "bsonType": "string" },
+          "schema_version": { "enum": ["1"] },
+          "subject": { "bsonType": "object", "required": ["msisdn_hash"], "additionalProperties": false,
+            "properties": { "msisdn_hash": { "bsonType": "string" }, "subscriber_id": { "bsonType": "string" } } },
+          "payload": { "bsonType": "object", "required": ["subscription", "reportIndex", "report"], "properties": {
+            "report": { "bsonType": "object", "required": ["monitoringType", "eventTime"],
+              "not": { "required": ["msisdn"] } } } } } } },
+      "validationAction": "dlq" } },
+
+  { "$lookup": {
+      "from": { "connectionName": "{{cluster_connection}}", "db": "{{db}}", "coll": "subscriber_facts" },
+      "localField": "subject.msisdn_hash",
+      "foreignField": "identifiers.msisdn_hash",
+      "pipeline": [ { "$project": { "_id": 1 } } ],
+      "as": "_fact_record" } },
+  { "$set": { "_check": "known_subscriber" } },
+  { "$validate": { "validator": { "_fact_record.0": { "$exists": true } }, "validationAction": "dlq" } },
+
+  { "$set": { "_check": "projection" } },
+  { "$validate": {
+      "validator": { "$or": [
+        { "payload.report.monitoringType": "CHANGE_OF_IMSI_IMEI_ASSOCIATION", "payload.report.imeiChange": { "$type": "string" } },
+        { "payload.report.monitoringType": "ROAMING_STATUS", "payload.report.roamingStatus": { "$type": "bool" } } ] },
+      "validationAction": "dlq" } },
+
+  { "$project": {
+      "_id": 0,
+      "identifiers": { "msisdn_hash": "$subject.msisdn_hash" },
+      "_family": { "$switch": {
+        "branches": [
+          { "case": { "$eq": ["$payload.report.monitoringType", "CHANGE_OF_IMSI_IMEI_ASSOCIATION"] }, "then": "device_changes" },
+          { "case": { "$eq": ["$payload.report.monitoringType", "ROAMING_STATUS"] }, "then": "roaming" } ],
+        "default": "none" } },
+      "_entry": { "$cond": [
+        { "$eq": ["$payload.report.monitoringType", "CHANGE_OF_IMSI_IMEI_ASSOCIATION"] },
+        { "ts": { "$dateFromString": { "dateString": "$event_time" } },
+          "association_type": "$payload.report.imeiChange",
+          "event_id": "$event_id",
+          "via": "$source",
+          "environment": "$environment" },
+        { "roaming": "$payload.report.roamingStatus",
+          "plmn": { "$cond": [
+            { "$eq": [{ "$type": "$payload.report.plmnId" }, "object"] },
+            { "mcc": "$payload.report.plmnId.mcc", "mnc": "$payload.report.plmnId.mnc" },
+            "$$REMOVE" ] },
+          "as_of": { "$dateFromString": { "dateString": "$event_time" } },
+          "event_id": "$event_id",
+          "via": "$source",
+          "environment": "$environment" } ] } } },
+
+  { "$merge": {
+      "into": { "connectionName": "{{cluster_connection}}", "db": "{{db}}", "coll": "subscriber_facts" },
+      "on": "identifiers.msisdn_hash",
+      "let": { "f": "$_family", "e": "$_entry" },
+      "whenMatched": [
+        { "$set": { "_dev": { "$eq": ["$$f", "device_changes"] }, "_roam": { "$eq": ["$$f", "roaming"] } } },
+
+        { "$set": { "_existing": { "$cond": ["$_dev", { "$ifNull": ["$device_changes", []] }, "$$REMOVE"] } } },
+        { "$set": { "_all": { "$cond": ["$_dev", { "$cond": [
+            { "$in": ["$$e.event_id", "$_existing.event_id"] },
+            "$_existing",
+            { "$concatArrays": ["$_existing", ["$$e"]] } ] }, "$$REMOVE"] } } },
+        { "$set": { "_newest": { "$cond": ["$_dev", { "$max": "$_all.ts" }, "$$REMOVE"] } } },
+        { "$set": {
+            "device_changes": { "$cond": ["$_dev", { "$slice": [ { "$sortArray": {
+              "input": { "$filter": {
+                "input": "$_all",
+                "cond": { "$gte": ["$$this.ts", { "$dateSubtract": { "startDate": "$_newest", "unit": "hour", "amount": {{window_hours_device_changes}} } }] } } },
+              "sortBy": { "ts": 1 } } }, -{{max_entries_device_changes}} ] }, "$device_changes"] },
+            "as_of.device_changes": { "$cond": ["$_dev", "$_newest", "$as_of.device_changes"] },
+            "merge_time.device_changes": { "$cond": [
+              { "$and": ["$_dev", { "$ne": ["$_newest", "$as_of.device_changes"] }] }, "$$NOW", "$merge_time.device_changes"] } } },
+
+        { "$set": { "_apply_roaming": { "$and": ["$_roam", { "$or": [
+            { "$eq": [{ "$type": "$roaming.as_of" }, "missing"] },
+            { "$gt": ["$$e.as_of", "$roaming.as_of"] } ] }] } } },
+        { "$set": {
+            "roaming": { "$cond": ["$_apply_roaming", "$$e", "$roaming"] },
+            "as_of.roaming": { "$cond": ["$_apply_roaming", "$$e.as_of", "$as_of.roaming"] },
+            "merge_time.roaming": { "$cond": ["$_apply_roaming", "$$NOW", "$merge_time.roaming"] } } },
+
+        { "$unset": ["_dev", "_roam", "_existing", "_all", "_newest", "_apply_roaming"] } ],
+      "whenNotMatched": "discard" } }
+]

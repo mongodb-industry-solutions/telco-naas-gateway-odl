@@ -1,0 +1,72 @@
+[
+  { "$source": {
+      "connectionName": "{{kafka_connection}}",
+      "topic": "consent.changes",
+      "config": { "auto_offset_reset": "earliest" } } },
+
+  { "$set": { "_check": "envelope" } },
+  { "$validate": {
+      "validator": { "$jsonSchema": {
+        "required": ["event_id", "source", "event_type", "event_time", "received_time", "subject", "environment", "payload", "schema_version"],
+        "properties": {
+          "event_id": { "bsonType": "string", "pattern": "^consent:" },
+          "source": { "enum": ["consent"] },
+          "event_type": { "enum": ["consent_change"] },
+          "event_time": { "bsonType": "string" },
+          "schema_version": { "enum": ["1"] },
+          "subject": { "bsonType": "object", "required": ["msisdn_hash"], "additionalProperties": false,
+            "properties": { "msisdn_hash": { "bsonType": "string" }, "subscriber_id": { "bsonType": "string" } } },
+          "payload": { "bsonType": "object", "required": ["eventId", "eventTime", "purpose", "basis", "status", "version"],
+            "not": { "required": ["subject"] },
+            "properties": {
+              "purpose": { "bsonType": "string", "pattern": "^dpv:[A-Za-z]+$" },
+              "basis": { "enum": ["consent", "contract", "legitimate_interest"] },
+              "status": { "enum": ["granted", "withdrawn", "expired"] },
+              "version": { "bsonType": "string" } } } } } },
+      "validationAction": "dlq" } },
+
+  { "$lookup": {
+      "from": { "connectionName": "{{cluster_connection}}", "db": "{{db}}", "coll": "subscriber_facts" },
+      "localField": "subject.msisdn_hash",
+      "foreignField": "identifiers.msisdn_hash",
+      "pipeline": [ { "$project": { "_id": 1 } } ],
+      "as": "_fact_record" } },
+  { "$set": { "_check": "known_subscriber" } },
+  { "$validate": { "validator": { "_fact_record.0": { "$exists": true } }, "validationAction": "dlq" } },
+
+  { "$project": {
+      "_id": 0,
+      "identifiers": { "msisdn_hash": "$subject.msisdn_hash" },
+      "_purpose": "$payload.purpose",
+      "_entry": {
+        "basis": "$payload.basis",
+        "status": "$payload.status",
+        "version": "$payload.version",
+        "ts": { "$dateFromString": { "dateString": "$event_time" } },
+        "event_id": "$event_id" } } },
+
+  { "$merge": {
+      "into": { "connectionName": "{{cluster_connection}}", "db": "{{db}}", "coll": "subscriber_facts" },
+      "on": "identifiers.msisdn_hash",
+      "let": { "p": "$_purpose", "e": "$_entry" },
+      "whenMatched": [
+        { "$set": { "_current": { "$first": { "$map": {
+            "input": { "$filter": {
+              "input": { "$objectToArray": { "$ifNull": ["$legal_basis", {}] } },
+              "cond": { "$eq": ["$$this.k", "$$p"] } } },
+            "in": "$$this.v" } } } } },
+        { "$set": { "_apply": { "$or": [
+            { "$eq": [{ "$type": "$_current.ts" }, "missing"] },
+            { "$gt": ["$$e.ts", "$_current.ts"] } ] } } },
+        { "$set": { "_advances": { "$and": ["$_apply", { "$or": [
+            { "$eq": [{ "$type": "$as_of.legal_basis" }, "missing"] },
+            { "$gt": ["$$e.ts", "$as_of.legal_basis"] } ] }] } } },
+        { "$set": {
+            "legal_basis": { "$cond": ["$_apply",
+              { "$mergeObjects": [{ "$ifNull": ["$legal_basis", {}] }, { "$arrayToObject": [[{ "k": "$$p", "v": "$$e" }]] }] },
+              "$legal_basis"] },
+            "as_of.legal_basis": { "$cond": ["$_advances", "$$e.ts", "$as_of.legal_basis"] },
+            "merge_time.legal_basis": { "$cond": ["$_advances", "$$NOW", "$merge_time.legal_basis"] } } },
+        { "$unset": ["_current", "_apply", "_advances"] } ],
+      "whenNotMatched": "discard" } }
+]

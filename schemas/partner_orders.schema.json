@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/partner_orders.schema.json",
+  "title": "partner_orders — a channel partner's TMF931 order, as the desk decided it",
+  "description": "One TMF931 ApiProductOrder (contracts/tmf931/v5.2.1) from a channel partner, decided at once: each item completed (the production grant it made, origin tmf931:<order_id>) or rejected with its reason. The partner reads it back as an ApiProductOrder, rendered from these fields (services/desk/tmf931.py); the partner's own JSON is not stored. Written by the desk only.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "state": { "type": "string", "enum": ["completed", "rejected", "partial"],
+               "description": "TMF931 ProductOrderStateType: completed when every item is, rejected when every item is, partial otherwise." }
+  },
+  "required": ["order_id", "partner_id", "state", "received_at", "items", "actor"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {},
+    "order_id": { "type": "string", "description": "The order's TMF931 id; grants it made carry origin tmf931:<order_id>." },
+    "partner_id": { "type": "string", "description": "The channel partner (a buyers entry of kind partner) that placed it." },
+    "external_id": { "type": "string", "description": "The partner's own reference for the order (externalId[0].id)." },
+    "description": { "type": "string", "maxLength": 500 },
+    "state": { "$ref": "#/definitions/state" },
+    "received_at": { "$ref": "#/definitions/date" },
+    "completed_at": { "$ref": "#/definitions/date" },
+    "items": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["item_id", "action", "state"], "additionalProperties": false,
+        "properties": {
+          "item_id": { "type": "string" },
+          "action": { "type": "string", "enum": ["add", "modify", "delete", "unknown"],
+                      "description": "From the item's @type: ApiProductOrderItemAdd, ApiProductOrderItemModify, ProductOrderItemDelete. Only add is served in the demo." },
+          "product_id": { "type": "string", "description": "productOffering.id: the product ordered." },
+          "product_name": { "type": "string", "description": "The product's name when the order was decided: an order outlives its product, as a receipt does." },
+          "application_id": { "type": "string", "description": "productAction.targetApplication.id: one of the partner's applications." },
+          "purpose": { "type": "string", "description": "productAction.purpose, as the partner stated it (DPV)." },
+          "terms": {
+            "type": "array",
+            "description": "approvedProductOfferingTermOrCondition: the terms the application owner approved, by reference, with the legal basis it declared for its input data.",
+            "items": {
+              "type": "object", "required": ["spec_ref"], "additionalProperties": false,
+              "properties": {
+                "spec_ref": { "type": "string" },
+                "legal_basis": { "type": "string" },
+                "approved_at": { "type": "string" }
+              }
+            }
+          },
+          "state": { "type": "string", "enum": ["completed", "rejected"] },
+          "state_reason": { "type": "string", "description": "Why the item was rejected, in the desk's words." },
+          "grant_id": { "type": "string", "description": "The production grant a completed item made." }
+        }
+      }
+    },
+    "notified": {
+      "type": "object", "required": ["status", "at"], "additionalProperties": false,
+      "description": "The ApiProductOrderStateChangeEvent sent to the partner's listener (through the simulated partner sink): the status it answered, or why it wasn't sent.",
+      "properties": {
+        "status": { "type": ["integer", "null"] },
+        "at": { "$ref": "#/definitions/date" },
+        "path": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "actor": { "type": "string", "description": "Who placed it, as recorded on the product_events entries." },
+    "session_id": { "type": "string", "description": "The demo session it was placed in: a reset to the baseline withdraws it, with its grants, unless its product line is kept. Absent on the seed files' orders." }
+  }
+}
