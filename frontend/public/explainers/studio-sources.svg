@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 340" width="1440" height="340" role="img" aria-label="Where the data comes from: a product's fields name their source families, and each family's processor carries a freshness objective" font-family="Euclid Circular A, Helvetica, Arial, sans-serif">
+<title>Where the data comes from: a product's fields name their source families, and each family's processor carries a freshness objective</title>
+<defs><marker id="m3D4F58" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3D4F58"/></marker><marker id="m3D4F58s" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#3D4F58"/></marker></defs>
+<rect width="1440" height="340" fill="#FFFFFF"/>
+<text x="40" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">THE PRODUCT'S FIELDS</text>
+<text x="400" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">THEIR SOURCE FAMILIES</text>
+<text x="700" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">EACH FAMILY'S SOURCE AND PROCESSOR</text>
+<text x="1160" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">FRESHNESS OBJECTIVE</text>
+<rect x="40" y="56" width="300" height="214" rx="10" fill="#E1F7FF" stroke="#016BF8" stroke-width="1.5"/>
+<text x="54" y="124.5" font-size="15" font-weight="700" fill="#001E2B">SIM Swap Premium</text>
+<text x="54" y="141.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes.ts</text>
+<text x="54" y="158.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes.channel</text>
+<text x="54" y="175.5" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">as_of.sim_changes</text>
+<text x="54" y="193" font-size="12.5" font-weight="400" fill="#3D4F58">purpose: fraud prevention, so it needs</text>
+<text x="54" y="210.5" font-size="12.5" font-weight="400" fill="#3D4F58">the subscriber's legal basis</text>
+<rect x="400" y="56" width="240" height="76" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="1.5"/>
+<text x="414" y="89.25" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">sim_changes</text>
+<text x="414" y="106.75" font-size="12.5" font-weight="400" fill="#3D4F58">the SIM change history</text>
+<rect x="700" y="56" width="400" height="76" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="729" cy="94" r="15" fill="#E8EDEB"/><g transform="translate(720,85) scale(1.125)" fill="#3D4F58"><path d="M2.5 10.414c.392.318.88.574 1.405.78.524.204 1.105.361 1.7.478L6.67 13.03l.078.091a1.34 1.34 0 0 0 1.32.39c.107.37.332.677.621.9q-.345.021-.69.023c-2.712 0-5.5-.918-5.5-2.853q0-.133.002-.263l-.002-.093zM2.5 6.747c.392.318.88.575 1.405.78.753.294 1.622.495 2.482.609l-1.083 1.38-.072.1c-.19.292-.264.641-.22.977a8 8 0 0 1-.774-.253c-.555-.217-1.003-.477-1.305-.765-.297-.282-.433-.57-.433-.87zM13.5 8.704c0 .3-.136.589-.433.871q-.085.08-.185.156a1.86 1.86 0 0 0-1.741-1.203H9.104a1.4 1.4 0 0 0-.072-.328c1.042-.09 2.14-.312 3.063-.673.524-.205 1.013-.462 1.405-.78zM8 1.6c2.712 0 5.5.917 5.5 2.852q0 .135-.002.262l.002.095v.228c0 .3-.136.59-.433.872-.302.288-.75.547-1.305.764-1.057.413-2.405.63-3.585.651a1.35 1.35 0 0 0-.823-.017c-1.057-.063-2.197-.275-3.116-.634-.555-.217-1.003-.476-1.305-.764-.297-.283-.433-.572-.433-.872V4.81q0-.054.002-.106l-.002-.25C2.5 2.516 5.288 1.6 8 1.6M9.859 12.238h3.031v-.856c0-.353.428-.516.653-.25l1.366 1.619c.121.143.121.355 0 .498l-1.366 1.619c-.225.266-.653.103-.653-.25v-.806H9.86c-.474 0-.859-.352-.859-.787s.385-.787.859-.787M11.141 11.223H8.11v.921c0 .38-.427.556-.653.269L6.091 10.67a.44.44 0 0 1 0-.537l1.366-1.742c.226-.287.653-.11.653.269v.867h3.031c.474 0 .859.38.859.848a.853.853 0 0 1-.859.847"/></g>
+<text x="754" y="90" font-size="15" font-weight="700" fill="#001E2B">Provisioning order events</text>
+<text x="754" y="107" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">provisioning.order-state → sim-change</text>
+<rect x="1160" y="56" width="240" height="76" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="1189" cy="94" r="15" fill="#E8EDEB"/><g transform="translate(1180,85) scale(1.125)" fill="#3D4F58"><path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12m-.75-9.25a.75.75 0 0 1 1.5 0v3.16l1.744 1.526a.75.75 0 0 1-.988 1.128L7.511 8.818a.8.8 0 0 1-.19-.25.75.75 0 0 1-.071-.318z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="1214" y="84" font-size="17" font-weight="700" fill="#001E2B">2 s</text>
+<text x="1214" y="101.5" font-size="12.5" font-weight="400" fill="#3D4F58">watermark age, at the</text>
+<text x="1214" y="119" font-size="12.5" font-weight="400" fill="#3D4F58">call</text>
+<path d="M640,94 L696,94" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M1100,94 L1156,94" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<rect x="400" y="194" width="240" height="76" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="1.5"/>
+<text x="414" y="227.25" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">legal_basis</text>
+<text x="414" y="244.75" font-size="12.5" font-weight="400" fill="#3D4F58">per purpose</text>
+<rect x="700" y="194" width="400" height="76" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="729" cy="232" r="15" fill="#E8EDEB"/><g transform="translate(720,223) scale(1.125)" fill="#3D4F58"><path d="M2.5 10.414c.392.318.88.574 1.405.78.524.204 1.105.361 1.7.478L6.67 13.03l.078.091a1.34 1.34 0 0 0 1.32.39c.107.37.332.677.621.9q-.345.021-.69.023c-2.712 0-5.5-.918-5.5-2.853q0-.133.002-.263l-.002-.093zM2.5 6.747c.392.318.88.575 1.405.78.753.294 1.622.495 2.482.609l-1.083 1.38-.072.1c-.19.292-.264.641-.22.977a8 8 0 0 1-.774-.253c-.555-.217-1.003-.477-1.305-.765-.297-.282-.433-.57-.433-.87zM13.5 8.704c0 .3-.136.589-.433.871q-.085.08-.185.156a1.86 1.86 0 0 0-1.741-1.203H9.104a1.4 1.4 0 0 0-.072-.328c1.042-.09 2.14-.312 3.063-.673.524-.205 1.013-.462 1.405-.78zM8 1.6c2.712 0 5.5.917 5.5 2.852q0 .135-.002.262l.002.095v.228c0 .3-.136.59-.433.872-.302.288-.75.547-1.305.764-1.057.413-2.405.63-3.585.651a1.35 1.35 0 0 0-.823-.017c-1.057-.063-2.197-.275-3.116-.634-.555-.217-1.003-.476-1.305-.764-.297-.283-.433-.572-.433-.872V4.81q0-.054.002-.106l-.002-.25C2.5 2.516 5.288 1.6 8 1.6M9.859 12.238h3.031v-.856c0-.353.428-.516.653-.25l1.366 1.619c.121.143.121.355 0 .498l-1.366 1.619c-.225.266-.653.103-.653-.25v-.806H9.86c-.474 0-.859-.352-.859-.787s.385-.787.859-.787M11.141 11.223H8.11v.921c0 .38-.427.556-.653.269L6.091 10.67a.44.44 0 0 1 0-.537l1.366-1.742c.226-.287.653-.11.653.269v.867h3.031c.474 0 .859.38.859.848a.853.853 0 0 1-.859.847"/></g>
+<text x="754" y="228" font-size="15" font-weight="700" fill="#001E2B">Consent platform</text>
+<text x="754" y="245" font-size="12" font-weight="400" fill="#3D4F58" font-family="Source Code Pro, Menlo, Consolas, monospace">consent.changes → consent-changes</text>
+<rect x="1160" y="194" width="240" height="76" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="1189" cy="232" r="15" fill="#E8EDEB"/><g transform="translate(1180,223) scale(1.125)" fill="#3D4F58"><path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12m-.75-9.25a.75.75 0 0 1 1.5 0v3.16l1.744 1.526a.75.75 0 0 1-.988 1.128L7.511 8.818a.8.8 0 0 1-.19-.25.75.75 0 0 1-.071-.318z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="1214" y="222" font-size="17" font-weight="700" fill="#001E2B">2 s</text>
+<text x="1214" y="239.5" font-size="12.5" font-weight="400" fill="#3D4F58">watermark age, at the</text>
+<text x="1214" y="257" font-size="12.5" font-weight="400" fill="#3D4F58">call</text>
+<path d="M640,232 L696,232" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M1100,232 L1156,232" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M340,120 L370,120 L370,94 L396,94" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M340,232 L396,232" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<text x="720" y="316" font-size="13" font-weight="400" fill="#3D4F58" text-anchor="middle">Behind its objective, a product answers and marks it, answers best-effort, or refuses: its policy says which.</text>
+</svg>

@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/sessions.schema.json",
+  "title": "sessions — action family: a QoD session at an open store",
+  "description": "One document per session the gateway took for decision: one terminal at the buyer's own active site, a profile, a duration as the fulfilment layer granted it. The state is the gateway's; admission and the duration are the layer's. The layer's reasons are kept verbatim here and on the receipt; the wire carries a declared outcome only. Measurements arrive from nef.qos-monitoring; shortfall and credit are computed, never asserted; each action event gets its own receipt (kind: action). Written by the answer service's sessions API; the console reads it.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "reason": {
+      "type": "object", "required": ["code", "target", "detail"], "additionalProperties": false,
+      "description": "One reason the fulfilment layer gave (contracts/fulfilment/v0): a code, the target it concerns, and its own words.",
+      "properties": {
+        "code": { "type": "string" },
+        "target": { "type": "string", "enum": ["device", "profile", "capacity"] },
+        "detail": { "type": "string" }
+      }
+    }
+  },
+  "required": ["session_id", "reservation_id", "application_id", "product_id", "environment", "site_order_id", "terminal_ref", "device_hash", "area", "profile", "fulfilment", "promised", "state", "budget_held", "created_at", "receipt_ids"],
+  "properties": {
+    "_id": {},
+    "session_id": { "type": "string", "format": "uuid", "description": "The wire's sessionId (QoD: a UUID)." },
+    "reservation_id": { "type": "string", "description": "The reservation this session fulfils." },
+    "organisation_id": { "type": "string" },
+    "partner_id": { "type": "string" },
+    "application_id": { "type": "string" },
+    "product_id": { "type": "string", "examples": ["quality-on-demand"] },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "site_order_id": { "type": "string", "description": "The active site order the device is at: the session ends with it." },
+    "site_ref": { "type": "string" },
+    "terminal_ref": { "type": "string", "description": "The buyer's own reference for the terminal (its site registry); the layer knows it by this." },
+    "device_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the device's E.164 number, hashed at the gateway's edge. The number is never stored." },
+    "area": { "type": "string", "description": "The site's region: where the session's budget is held." },
+    "profile": { "type": "string" },
+    "application_server": { "type": "object", "description": "The server the flow goes to, as the buyer gave it (ipv4Address and/or ipv6Address)." },
+    "duration_requested_s": { "type": "integer", "minimum": 1 },
+    "duration_granted_s": { "type": "integer", "minimum": 1, "description": "What the layer granted: the same or another, within the profile's limits." },
+    "fulfilment": {
+      "type": "object", "required": ["layer"], "additionalProperties": false,
+      "properties": {
+        "layer": { "type": "string", "enum": ["simulated", "ibn"] },
+        "intent_ref": { "type": "string", "description": "The layer's intent for the site order." },
+        "overlay_ref": { "type": "string", "description": "The layer's own reference for the per-device overlay." },
+        "state": { "type": "string", "description": "The layer's own state for the overlay (active, rejected, ended, expired)." },
+        "reasons": { "type": "array", "items": { "$ref": "#/definitions/reason" }, "description": "The layer's reasons, verbatim: they name its inventory, so they never leave the gateway." }
+      }
+    },
+    "promised": {
+      "type": "object", "required": ["profile"],
+      "properties": { "profile": { "type": "string" }, "duration_s": { "type": "integer" }, "kpis": { "type": "object" } }
+    },
+    "state": { "type": "string", "enum": ["PENDING", "ACTIVE", "ENDED", "REJECTED", "REFUSED", "FAILED", "DEGRADED"],
+               "description": "PENDING: taken for decision. ACTIVE: the layer made it available. REJECTED: the layer would not (declared to the buyer as UNAVAILABLE, NETWORK_TERMINATED). REFUSED: beyond the area's session budget, the layer never asked. FAILED: the layer didn't answer. ENDED: see end_reason. DEGRADED: measured below the promise." },
+    "end_reason": { "type": "string", "enum": ["DELETE_REQUESTED", "DURATION_EXPIRED", "NETWORK_TERMINATED"],
+                    "description": "QoD's own statusInfo: the buyer deleted it, the layer's duration passed, or the site order it belonged to was cancelled." },
+    "refused_reason": { "type": "string", "enum": ["CAPACITY"] },
+    "budget_id": { "type": "string", "description": "The capacity budget this session holds a unit of while budget_held." },
+    "budget_held": { "type": "boolean" },
+    "created_at": { "$ref": "#/definitions/date" },
+    "started_at": { "$ref": "#/definitions/date" },
+    "expires_at": { "$ref": "#/definitions/date", "description": "When the layer's duration ends the session." },
+    "ended_at": { "$ref": "#/definitions/date" },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["ts", "kpi", "value"],
+        "properties": { "ts": { "$ref": "#/definitions/date" }, "kpi": { "type": "string" }, "value": { "type": "number" } }
+      }
+    },
+    "measured_summary": { "type": "object" },
+    "shortfall": { "type": "object", "description": "Promised minus measured, per KPI; empty when delivered as promised." },
+    "credit": {
+      "type": "object",
+      "properties": { "amount": { "type": "number" }, "currency": { "type": "string" }, "reason": { "type": "string" } }
+    },
+    "receipt_ids": { "type": "array", "items": { "type": "string" }, "description": "Every receipt about this session, oldest first." }
+  }
+}

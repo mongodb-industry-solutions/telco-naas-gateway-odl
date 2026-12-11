@@ -1,0 +1,88 @@
+/* The Conclusion page: the slides' ground, the diagram (16:9, with its own ground) beside the closing
+   words. The page fills the content area edge to edge, like the landing's slides, in their palette and Lexend Deca. */
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-300.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.page {
+  --sl-ground: #023430; /* the diagram's own ground */
+  --sl-accent: #00ed64;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: -24px; /* the shell's content padding */
+  padding: 28px 32px 32px;
+  min-height: calc(100% + 48px);
+  background: var(--sl-ground);
+  color: #fff;
+  font-family: "Lexend Deca", ui-sans-serif, system-ui, sans-serif;
+}
+
+.headline {
+  margin: 0;
+  max-width: 1000px;
+  text-wrap: balance;
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.copy {
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.45;
+}
+
+.copy p {
+  margin: 0 0 22px;
+}
+
+.learn a {
+  color: var(--sl-accent);
+  font-style: italic;
+  text-decoration: underline;
+}
+
+.learn a:focus-visible {
+  outline: 3px solid var(--sl-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

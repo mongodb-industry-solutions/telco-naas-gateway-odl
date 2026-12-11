@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/site_orders.schema.json",
+  "title": "site_orders — action family: a buyer's order for an enterprise site's connectivity",
+  "description": "One document per order the gateway accepted for decision: the targets the buyer asked for (the promise), the order's state, the fulfilment layer's reference and its answer, and the receipts that evidence it. The state is the gateway's; admission is the fulfilment layer's. The layer's reasons are kept verbatim here and on the receipt; the wire carries a declared outcome only. Written by the answer service's site-orders API; the console reads it.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "reason": {
+      "type": "object", "required": ["code", "target", "detail"], "additionalProperties": false,
+      "description": "One reason the fulfilment layer gave (contracts/fulfilment/v0): a code, the target it concerns, and its own words.",
+      "properties": {
+        "code": { "type": "string" },
+        "target": { "type": "string", "enum": ["site", "segmentation", "pos_latency_ms", "availability_pct", "capacity"] },
+        "detail": { "type": "string" }
+      }
+    }
+  },
+  "required": ["site_order_id", "application_id", "product_id", "environment", "site_ref", "area", "targets", "state", "budget_held", "created_at", "receipt_ids"],
+  "properties": {
+    "_id": {},
+    "site_order_id": { "type": "string" },
+    "organisation_id": { "type": "string" },
+    "partner_id": { "type": "string" },
+    "application_id": { "type": "string" },
+    "product_id": { "type": "string", "examples": ["site-connectivity"] },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "site_ref": { "type": "string", "description": "The buyer's site, from the sites registry (the buyer's own reference; never an inventory identifier)." },
+    "area": { "type": "string", "description": "The site's region: where the capacity budget is held." },
+    "targets": {
+      "type": "object", "additionalProperties": false,
+      "description": "The promise: what the buyer asked for and the layer agreed to deliver.",
+      "properties": {
+        "services": { "type": "array", "uniqueItems": true, "items": { "type": "string", "enum": ["pos", "guest_wifi", "camera_uplink", "kiosk", "voip"] } },
+        "pos_latency_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "availability_pct": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "segmentation": { "type": "string", "enum": ["strict", "relaxed"] },
+        "kiosk_count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "state": { "type": "string", "enum": ["ACTIVE", "NOT_FEASIBLE", "REFUSED", "FAILED", "CANCELLED"],
+               "description": "ACTIVE: the layer activated the plan. NOT_FEASIBLE: the layer found the site can't meet the targets. REFUSED: beyond the area's capacity budget, the layer never asked. FAILED: the layer didn't answer. CANCELLED: ended by the buyer." },
+    "refused_reason": { "type": "string", "enum": ["CAPACITY"] },
+    "budget_held": { "type": "boolean", "description": "Whether this order holds one unit of its area's capacity budget (true while ACTIVE)." },
+    "fulfilment": {
+      "type": "object", "required": ["layer"], "additionalProperties": false,
+      "properties": {
+        "layer": { "type": "string", "enum": ["simulated", "ibn"] },
+        "intent_ref": { "type": "string" },
+        "plan_ref": { "type": "string" },
+        "state": { "type": "string", "description": "The layer's own lifecycle state for the intent (submitted, feasible, planned, active, cancelled)." },
+        "reasons": { "type": "array", "items": { "$ref": "#/definitions/reason" }, "description": "The layer's reasons, verbatim: they name its inventory, so they never leave the gateway." }
+      }
+    },
+    "created_at": { "$ref": "#/definitions/date" },
+    "activated_at": { "$ref": "#/definitions/date" },
+    "cancelled_at": { "$ref": "#/definitions/date" },
+    "receipt_ids": { "type": "array", "items": { "type": "string" }, "description": "Every receipt about this order, oldest first (the order, then its cancellation)." }
+  }
+}

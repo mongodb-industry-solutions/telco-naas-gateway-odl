@@ -1,0 +1,125 @@
+[
+  { "$source": {
+      "connectionName": "{{kafka_connection}}",
+      "topic": "provisioning.order-state",
+      "config": { "auto_offset_reset": "earliest" } } },
+
+  { "$set": { "_check": "envelope" } },
+  { "$validate": {
+      "validator": { "$jsonSchema": {
+        "required": ["event_id", "source", "event_type", "event_time", "received_time", "subject", "payload", "schema_version"],
+        "properties": {
+          "event_id": { "bsonType": "string" },
+          "source": { "enum": ["provisioning"] },
+          "event_type": { "enum": ["sim_change", "forwarding_change"] },
+          "event_time": { "bsonType": "string" },
+          "schema_version": { "enum": ["2"] },
+          "subject": { "bsonType": "object", "required": ["msisdn_hash"], "properties": { "msisdn_hash": { "bsonType": "string" } } },
+          "payload": { "bsonType": "object", "required": ["eventType", "event"], "properties": {
+            "eventType": { "enum": ["ProductOrderStateChangeEvent"] },
+            "event": { "bsonType": "object", "required": ["productOrder"], "properties": {
+              "productOrder": { "bsonType": "object", "required": ["state", "channel", "productOrderItem"], "properties": {
+                "channel": { "bsonType": "array", "minItems": 1 },
+                "productOrderItem": { "bsonType": "array", "minItems": 1 } } } } } } } } } },
+      "validationAction": "dlq" } },
+
+  { "$match": { "payload.event.productOrder.state": "completed" } },
+
+  { "$lookup": {
+      "from": { "connectionName": "{{cluster_connection}}", "db": "{{db}}", "coll": "subscriber_facts" },
+      "localField": "subject.msisdn_hash",
+      "foreignField": "identifiers.msisdn_hash",
+      "pipeline": [ { "$project": { "_id": 1 } } ],
+      "as": "_fact_record" } },
+  { "$set": { "_check": "known_subscriber" } },
+  { "$validate": { "validator": { "_fact_record.0": { "$exists": true } }, "validationAction": "dlq" } },
+
+  { "$set": { "_check": "projection" } },
+  { "$validate": {
+      "validator": { "$or": [
+        { "event_type": "sim_change" },
+        { "event_type": "forwarding_change", "payload.event.productOrder.productOrderItem.0.product.name": "CallForwarding" } ] },
+      "validationAction": "dlq" } },
+
+  { "$set": {
+      "_cf_types": { "$map": {
+        "input": { "$filter": {
+          "input": { "$ifNull": [ { "$getField": { "field": "productCharacteristic", "input": { "$getField": { "field": "product",
+            "input": { "$first": "$payload.event.productOrder.productOrderItem" } } } } }, [] ] },
+          "cond": { "$eq": ["$$this.name", "forwardingType"] } } },
+        "in": "$$this.value" } },
+      "_channel_id": { "$getField": { "field": "id", "input": { "$first": { "$filter": {
+        "input": "$payload.event.productOrder.channel",
+        "cond": { "$eq": ["$$this.role", "salesChannel"] } } } } } },
+      "_iccid_hash": { "$getField": { "field": "value", "input": { "$first": { "$filter": {
+        "input": { "$ifNull": [ { "$getField": { "field": "productCharacteristic", "input": { "$getField": { "field": "product",
+          "input": { "$first": "$payload.event.productOrder.productOrderItem" } } } } }, [] ] },
+        "cond": { "$eq": ["$$this.name", "ICCID"] } } } } } } } },
+
+  { "$project": {
+      "_id": 0,
+      "identifiers": { "msisdn_hash": "$subject.msisdn_hash" },
+      "_family": { "$switch": {
+        "branches": [
+          { "case": { "$eq": ["$event_type", "sim_change"] }, "then": "sim_changes" },
+          { "case": { "$eq": ["$event_type", "forwarding_change"] }, "then": "call_forwarding" } ],
+        "default": "none" } },
+      "call_forwarding": { "$cond": [ { "$eq": ["$event_type", "forwarding_change"] }, {
+        "unconditional": { "$in": ["unconditional", "$_cf_types"] },
+        "types": "$_cf_types",
+        "as_of": { "$dateFromString": { "dateString": "$event_time" } },
+        "event_id": "$event_id",
+        "via": "$source" }, "$$REMOVE" ] },
+      "sim_changes": { "$cond": [ { "$eq": ["$event_type", "sim_change"] }, [ {
+        "ts": { "$dateFromString": { "dateString": "$event_time" } },
+        "channel": { "$switch": {
+          "branches": [
+            { "case": { "$eq": ["$_channel_id", "retail"] }, "then": "retail" },
+            { "case": { "$eq": ["$_channel_id", "care_line"] }, "then": "care_line" },
+            { "case": { "$eq": ["$_channel_id", "self_serve"] }, "then": "self_serve" },
+            { "case": { "$eq": ["$_channel_id", "dealer"] }, "then": "dealer" } ],
+          "default": "unknown" } },
+        "new_iccid_hash": { "$ifNull": ["$_iccid_hash", "$$REMOVE"] },
+        "via": "$source",
+        "event_id": "$event_id",
+        "environment": { "$ifNull": ["$environment", "$$REMOVE"] } } ], "$$REMOVE" ] } } },
+
+  { "$merge": {
+      "into": { "connectionName": "{{cluster_connection}}", "db": "{{db}}", "coll": "subscriber_facts" },
+      "on": "identifiers.msisdn_hash",
+      "let": { "f": "$_family",
+               "e": { "$ifNull": [{ "$arrayElemAt": [{ "$ifNull": ["$sim_changes", []] }, 0] }, null] },
+               "cf": { "$ifNull": ["$call_forwarding", null] } },
+      "whenMatched": [
+        { "$set": { "_sim": { "$eq": ["$$f", "sim_changes"] }, "_fwd": { "$eq": ["$$f", "call_forwarding"] } } },
+
+        { "$set": { "_existing": { "$cond": ["$_sim", { "$ifNull": ["$sim_changes", []] }, "$$REMOVE"] } } },
+        { "$set": { "_all": { "$cond": ["$_sim", { "$cond": [
+            { "$in": ["$$e.event_id", "$_existing.event_id"] },
+            "$_existing",
+            { "$concatArrays": ["$_existing", ["$$e"]] } ] }, "$$REMOVE"] } } },
+        { "$set": { "_newest": { "$cond": ["$_sim", { "$max": "$_all.ts" }, "$$REMOVE"] } } },
+        { "$set": {
+            "sim_changes": { "$cond": ["$_sim", { "$slice": [ { "$sortArray": {
+              "input": { "$filter": {
+                "input": "$_all",
+                "cond": { "$gte": ["$$this.ts", { "$dateSubtract": { "startDate": "$_newest", "unit": "hour", "amount": {{window_hours_sim_changes}} } }] } } },
+              "sortBy": { "ts": 1 } } }, -{{max_entries_sim_changes}} ] }, "$sim_changes"] },
+            "as_of.sim_changes": { "$cond": ["$_sim", "$_newest", "$as_of.sim_changes"] },
+            "merge_time.sim_changes": { "$cond": [
+              { "$and": ["$_sim", { "$ne": ["$_newest", "$as_of.sim_changes"] }] }, "$$NOW", "$merge_time.sim_changes"] } } },
+        { "$set": { "identifiers.current_iccid_hash": { "$cond": ["$_sim", { "$ifNull": [
+            { "$getField": { "field": "new_iccid_hash", "input": { "$last": "$sim_changes" } } },
+            "$identifiers.current_iccid_hash" ] }, "$identifiers.current_iccid_hash"] } } },
+
+        { "$set": { "_apply_forwarding": { "$and": ["$_fwd", { "$or": [
+            { "$eq": [{ "$type": "$call_forwarding.as_of" }, "missing"] },
+            { "$gt": ["$$cf.as_of", "$call_forwarding.as_of"] } ] }] } } },
+        { "$set": {
+            "call_forwarding": { "$cond": ["$_apply_forwarding", "$$cf", "$call_forwarding"] },
+            "as_of.call_forwarding": { "$cond": ["$_apply_forwarding", "$$cf.as_of", "$as_of.call_forwarding"] },
+            "merge_time.call_forwarding": { "$cond": ["$_apply_forwarding", "$$NOW", "$merge_time.call_forwarding"] } } },
+
+        { "$unset": ["_sim", "_fwd", "_existing", "_all", "_newest", "_apply_forwarding"] } ],
+      "whenNotMatched": "discard" } }
+]

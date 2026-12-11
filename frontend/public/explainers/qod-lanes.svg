@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600" width="1440" height="600" role="img" aria-label="How Quality on Demand works on MongoDB: one query against four colocated datasets, a core network policy update, an active session and a receipt; then change streams on the session documents drive the buyer's status webhooks, the usage records and a receipt for every state change; the subscriber-device mapping comes from the AMF and UDM and the cell load from the RAN and NWDAF" font-family="Euclid Circular A, Helvetica, Arial, sans-serif">
+<title>How Quality on Demand works on MongoDB: one query against four colocated datasets, a core network policy update, an active session and a receipt; then change streams on the session documents drive the buyer's status webhooks, the usage records and a receipt for every state change; the subscriber-device mapping comes from the AMF and UDM and the cell load from the RAN and NWDAF</title>
+<defs><marker id="m3D4F58" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3D4F58"/></marker><marker id="m3D4F58s" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#3D4F58"/></marker><marker id="m00684A" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#00684A"/></marker><marker id="m00684As" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 z" fill="#00684A"/></marker></defs>
+<rect width="1440" height="600" fill="#FFFFFF"/>
+<text x="40" y="34" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">A QUALITY ON DEMAND REQUEST</text>
+<rect x="40" y="48" width="170" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="69" cy="93" r="15" fill="#E8EDEB"/><g transform="translate(60,84) scale(1.125)" fill="#3D4F58"><path d="M6.11 13.262a.5.5 0 0 0 .395.586l.737.143a.5.5 0 0 0 .585-.396L9.926 2.738a.5.5 0 0 0-.396-.586l-.737-.143a.5.5 0 0 0-.585.396zM1.36 7.246 3.976 5.11a.507.507 0 0 1 .704.063l.64.752a.483.483 0 0 1-.064.69L3.562 7.998 5.256 9.38c.212.173.24.482.064.69l-.64.752a.507.507 0 0 1-.704.062L1.36 8.75A.97.97 0 0 1 1 7.998c0-.29.132-.566.36-.752M14.636 7.246 12.02 5.11a.507.507 0 0 0-.704.063l-.64.752a.483.483 0 0 0 .064.69l1.694 1.382L10.74 9.38a.483.483 0 0 0-.064.69l.64.752a.507.507 0 0 0 .704.062l2.616-2.134a.97.97 0 0 0 .36-.752.97.97 0 0 0-.36-.752"/></g>
+<text x="94" y="80" font-size="15" font-weight="700" fill="#001E2B">QoD API</text>
+<text x="94" y="97.5" font-size="12.5" font-weight="400" fill="#3D4F58">CAMARA, a REST</text>
+<text x="94" y="115" font-size="12.5" font-weight="400" fill="#3D4F58">call</text>
+<rect x="230" y="48" width="170" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="259" cy="93" r="15" fill="#E8EDEB"/><g transform="translate(250,84) scale(1.125)" fill="#3D4F58"><path d="M8.971 5.03c.355.125.808.393 1.09.944.055.108.307.488.712 1.064.387.55.872 1.224 1.349 1.88a355 355 0 0 0 1.706 2.326l.156.21v.001l-1.204.894-.158-.214A352 352 0 0 1 10.909 9.8c-.479-.658-.97-1.34-1.363-1.9-.375-.533-.706-1.018-.822-1.244a.42.42 0 0 0-.25-.211.7.7 0 0 0-.166-.035H3.679v-1.5h4.647a2 2 0 0 1 .195.014c.116.015.274.044.45.106" fill-rule="evenodd" clip-rule="evenodd"/><path d="m14.498 5.98-6.359 6.368-1.061-1.06 6.358-6.368zM10.055 1.232l-.247.708-.247.709h.002l-.017-.005-.082-.024a4 4 0 0 0-.322-.07 3 3 0 0 0-.98-.018 1.17 1.17 0 0 0-.66.366 1.1 1.1 0 0 0-.274.466 17892.85 17892.85 0 0 0-1.294 7.782l-.225 1.362v.002l-.002.005-.003.016a3 3 0 0 1-.047.22 5 5 0 0 1-.166.533c-.144.374-.434.971-.997 1.298-.47.273-1.026.38-1.528.408a6 6 0 0 1-1.466-.11l.299-1.47c.33.067.717.103 1.083.083.376-.021.67-.099.859-.208.097-.057.232-.234.35-.539a3 3 0 0 0 .133-.458l.004-.024v-.001l.74.121-.74-.121v-.002h.001l.225-1.36L5.75 3.104c.073-.414.315-.866.658-1.231a2.66 2.66 0 0 1 1.514-.822 4.5 4.5 0 0 1 1.472.02 5 5 0 0 1 .64.154l.014.005.004.001z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="284" y="74" font-size="15" font-weight="700" fill="#001E2B">Answer</text>
+<text x="284" y="93" font-size="15" font-weight="700" fill="#001E2B">service</text>
+<text x="284" y="110.5" font-size="12.5" font-weight="400" fill="#3D4F58">no model on the</text>
+<text x="284" y="128" font-size="12.5" font-weight="400" fill="#3D4F58">path</text>
+<rect x="420" y="48" width="290" height="90" rx="10" fill="#E1F7FF" stroke="#016BF8" stroke-width="1.5"/>
+<circle cx="449" cy="93" r="15" fill="#C3E7FE"/><g transform="translate(440,84) scale(1.125)" fill="#016BF8"><path d="M8 15c2.73-.577 4.955-2.624 5.833-5.366l.138-.432.709-4.243a.51.51 0 0 0-.335-.56A23.8 23.8 0 0 1 8.29 1.213a.51.51 0 0 0-.586-.01l-.11.077a27.3 27.3 0 0 1-5.952 3.112.506.506 0 0 0-.325.555l.712 4.354.111.341C3.036 12.383 5.267 14.423 8 15m0-2.055C6.116 12.408 4.6 10.936 3.967 9l-.062-.19-.424-2.594a.506.506 0 0 1 .298-.544 29 29 0 0 0 3.92-2.089.51.51 0 0 1 .553.004A26 26 0 0 0 12.204 5.7a.51.51 0 0 1 .303.549l-.412 2.465-.092.29c-.62 1.932-2.127 3.405-4.003 3.94" fill-rule="evenodd" clip-rule="evenodd"/><path d="m7.123 8.874 2.728-2.727a.5.5 0 0 1 .707 0l.354.353a.5.5 0 0 1 0 .707l-3.534 3.534a.5.5 0 0 1-.75-.05L5.103 8.708a.5.5 0 0 1 .092-.701l.298-.228a.625.625 0 0 1 .876.115z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="474" y="79.5" font-size="14" font-weight="700" fill="#001E2B">One query, four datasets</text>
+<text x="474" y="97" font-size="12.5" font-weight="400" fill="#3D4F58">eligibility and sector headroom,</text>
+<text x="474" y="114.5" font-size="12.5" font-weight="400" fill="#3D4F58">in one pass</text>
+<rect x="730" y="48" width="190" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="759" cy="93" r="15" fill="#E8EDEB"/><g transform="translate(750,84) scale(1.125)" fill="#3D4F58"><path d="M1 13V7h4.5A1.5 1.5 0 0 0 7 5.5V1h2a2 2 0 0 1 2 2v4.515l-.09-.008a2.5 2.5 0 0 0-2.522 1.61l-1.06 2.808A2.5 2.5 0 0 0 5.59 15H3a2 2 0 0 1-2-2M4.914 1h.92v3.833a1 1 0 0 1-1 1H1v-.919a1 1 0 0 1 .293-.707L2.5 3l1.707-1.707A1 1 0 0 1 4.914 1M10.8 9.003a1 1 0 0 1 .904.784l.61 2.792.508-.714a1 1 0 0 1 .814-.42H15a1 1 0 0 1 0 2h-.848l-1.519 2.135a1 1 0 0 1-1.792-.367l-.371-1.701-.444 1.175a1 1 0 0 1-.935.646H8a1 1 0 1 1 0-2h.4l1.392-3.686a1 1 0 0 1 1.008-.644" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="784" y="74" font-size="15" font-weight="700" fill="#001E2B">Policy update</text>
+<text x="784" y="91.5" font-size="12.5" font-weight="400" fill="#3D4F58">core network, via</text>
+<text x="784" y="109" font-size="12.5" font-weight="400" fill="#3D4F58">the fulfilment</text>
+<text x="784" y="126.5" font-size="12.5" font-weight="400" fill="#3D4F58">layer</text>
+<rect x="940" y="48" width="220" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="969" cy="93" r="15" fill="#E8EDEB"/><g transform="translate(960,84) scale(1.125)" fill="#3D4F58"><path d="M3 13V7h4.5A1.5 1.5 0 0 0 9 5.5V1h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2"/><path d="M7.833 1h-.919a1 1 0 0 0-.707.293L3.293 4.207A1 1 0 0 0 3 4.914v.92h3.833a1 1 0 0 0 1-1z"/></g>
+<text x="994" y="80" font-size="15" font-weight="700" fill="#001E2B">Session + receipt</text>
+<text x="994" y="97.5" font-size="12.5" font-weight="400" fill="#3D4F58">active, auto-expiring;</text>
+<text x="994" y="115" font-size="12.5" font-weight="400" fill="#3D4F58">immutable receipt</text>
+<path d="M210,93 L226,93" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M400,93 L416,93" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M710,93 L726,93" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M920,93 L936,93" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<rect x="40" y="178" width="1120" height="132" rx="14" fill="#E3FCF7" fill-opacity="0.55" stroke="#00684A" stroke-width="1.25"/>
+<text x="56" y="202" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">MONGODB</text>
+<rect x="60" y="210" width="150" height="84" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="74" y="238.5" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">grants</text>
+<text x="74" y="256" font-size="12.5" font-weight="400" fill="#3D4F58">customer grant:</text>
+<text x="74" y="273.5" font-size="12.5" font-weight="400" fill="#3D4F58">governance rules</text>
+<rect x="222" y="210" width="150" height="84" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="236" y="235" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">products</text>
+<text x="236" y="252.5" font-size="12.5" font-weight="400" fill="#3D4F58">QoS product</text>
+<text x="236" y="270" font-size="12.5" font-weight="400" fill="#3D4F58">definition: SLA</text>
+<text x="236" y="287.5" font-size="12.5" font-weight="400" fill="#3D4F58">profile</text>
+<rect x="384" y="210" width="150" height="84" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="398" y="235" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">devices</text>
+<text x="398" y="252.5" font-size="12.5" font-weight="400" fill="#3D4F58">unified</text>
+<text x="398" y="270" font-size="12.5" font-weight="400" fill="#3D4F58">subscriber-device</text>
+<text x="398" y="287.5" font-size="12.5" font-weight="400" fill="#3D4F58">mapping</text>
+<rect x="546" y="210" width="150" height="84" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="560" y="235" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">cell_load</text>
+<text x="560" y="252.5" font-size="12.5" font-weight="400" fill="#3D4F58">Time Series:</text>
+<text x="560" y="270" font-size="12.5" font-weight="400" fill="#3D4F58">streaming cell</text>
+<text x="560" y="287.5" font-size="12.5" font-weight="400" fill="#3D4F58">load</text>
+<rect x="920" y="210" width="110" height="84" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="934" y="238.5" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">sessions</text>
+<text x="934" y="256" font-size="12.5" font-weight="400" fill="#3D4F58">active,</text>
+<text x="934" y="273.5" font-size="12.5" font-weight="400" fill="#3D4F58">auto-expiring</text>
+<rect x="1050" y="210" width="110" height="84" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="2"/>
+<text x="1064" y="235" font-size="14" font-weight="700" fill="#001E2B" font-family="Source Code Pro, Menlo, Consolas, monospace">receipts</text>
+<text x="1064" y="252.5" font-size="12.5" font-weight="400" fill="#3D4F58">immutable,</text>
+<text x="1064" y="270" font-size="12.5" font-weight="400" fill="#3D4F58">per state</text>
+<text x="1064" y="287.5" font-size="12.5" font-weight="400" fill="#3D4F58">change</text>
+<path d="M135,210 L135,194 L621,194 M297,210 L297,194 M459,210 L459,194 M621,210 L621,194" fill="none" stroke="#00684A" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M565,194 L565,142" fill="none" stroke="#00684A" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m00684A)"/>
+<text x="575" y="168" font-size="12" font-weight="400" fill="#5C6C75" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">reads, in one pass</text>
+<path d="M975,138 L975,206" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<text x="985" y="166" font-size="12" font-weight="400" fill="#5C6C75" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">writes</text>
+<path d="M1105,138 L1105,206" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<text x="1115" y="166" font-size="12" font-weight="400" fill="#5C6C75" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">writes</text>
+<text x="40" y="340" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">A SESSION EVENT</text>
+<rect x="40" y="352" width="190" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="69" cy="397" r="15" fill="#E8EDEB"/><g transform="translate(60,388) scale(1.125)" fill="#3D4F58"><path d="M1 13V7h4.5A1.5 1.5 0 0 0 7 5.5V1h2a2 2 0 0 1 2 2v4.515l-.09-.008a2.5 2.5 0 0 0-2.522 1.61l-1.06 2.808A2.5 2.5 0 0 0 5.59 15H3a2 2 0 0 1-2-2M4.914 1h.92v3.833a1 1 0 0 1-1 1H1v-.919a1 1 0 0 1 .293-.707L2.5 3l1.707-1.707A1 1 0 0 1 4.914 1M10.8 9.003a1 1 0 0 1 .904.784l.61 2.792.508-.714a1 1 0 0 1 .814-.42H15a1 1 0 0 1 0 2h-.848l-1.519 2.135a1 1 0 0 1-1.792-.367l-.371-1.701-.444 1.175a1 1 0 0 1-.935.646H8a1 1 0 1 1 0-2h.4l1.392-3.686a1 1 0 0 1 1.008-.644" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="94" y="378" font-size="15" font-weight="700" fill="#001E2B">Session event</text>
+<text x="94" y="395.5" font-size="12.5" font-weight="400" fill="#3D4F58">network confirms,</text>
+<text x="94" y="413" font-size="12.5" font-weight="400" fill="#3D4F58">or the session</text>
+<text x="94" y="430.5" font-size="12.5" font-weight="400" fill="#3D4F58">expires</text>
+<rect x="250" y="352" width="190" height="90" rx="10" fill="#E3FCF7" stroke="#00684A" stroke-width="1.5"/>
+<circle cx="279" cy="397" r="15" fill="#C0FAE6"/><g transform="translate(270,388) scale(1.125)" fill="#00684A"><path d="M8.033 2c2.699 0 4.95 1.718 5.467 4h1.414c.542 0 .792.672.383 1.026l-2.482 2.15a.584.584 0 0 1-.765 0l-2.482-2.15A.584.584 0 0 1 9.951 6h1.447c-.469-1.085-1.68-2-3.365-2-1.026 0-1.877.34-2.491.85-.243.202-.618.203-.817-.043l-.61-.754a.47.47 0 0 1 .044-.651C5.163 2.534 6.53 2 8.033 2M3.95 6.843a.584.584 0 0 0-.765 0L.703 8.992a.584.584 0 0 0 .383 1.026h1.418C3.03 12.291 5.275 14 7.967 14c1.505 0 2.87-.534 3.874-1.402a.47.47 0 0 0 .044-.65l-.61-.755c-.2-.246-.574-.245-.817-.043-.614.51-1.465.85-2.49.85-1.676 0-2.883-.904-3.358-1.982H6.05a.584.584 0 0 0 .383-1.026z"/></g>
+<text x="304" y="384" font-size="15" font-weight="700" fill="#001E2B">Change stream</text>
+<text x="304" y="401.5" font-size="12.5" font-weight="400" fill="#3D4F58">on session</text>
+<text x="304" y="419" font-size="12.5" font-weight="400" fill="#3D4F58">documents</text>
+<rect x="460" y="352" width="190" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="489" cy="397" r="15" fill="#E8EDEB"/><g transform="translate(480,388) scale(1.125)" fill="#3D4F58"><path d="m6 6.148-3.8-3.94C1.797 1.79 2.044 1 2.576 1h10.848c.532 0 .779.79.377 1.208L10 6.148v5.625a.5.5 0 0 1-.17.376l-3 2.625a.5.5 0 0 1-.83-.376z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="514" y="378" font-size="15" font-weight="700" fill="#001E2B">Same</text>
+<text x="514" y="397" font-size="15" font-weight="700" fill="#001E2B">governance</text>
+<text x="514" y="414.5" font-size="12.5" font-weight="400" fill="#3D4F58">grant · legal</text>
+<text x="514" y="432" font-size="12.5" font-weight="400" fill="#3D4F58">basis · quota, as</text>
+<text x="514" y="449.5" font-size="12.5" font-weight="400" fill="#3D4F58">a request</text>
+<rect x="670" y="352" width="220" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="699" cy="397" r="15" fill="#E8EDEB"/><g transform="translate(690,388) scale(1.125)" fill="#3D4F58"><path d="m6 3 5.725-1.636A1 1 0 0 1 13 2.326v7.348a1 1 0 0 1-1.275.962L6 9H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.657 7H3v5h2.98a1 1 0 0 0 .918-1.396zM16 6a2 2 0 0 1-2 2V4a2 2 0 0 1 2 2" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="724" y="378" font-size="15" font-weight="700" fill="#001E2B">Webhook + usage</text>
+<text x="724" y="395.5" font-size="12.5" font-weight="400" fill="#3D4F58">status to the caller,</text>
+<text x="724" y="413" font-size="12.5" font-weight="400" fill="#3D4F58">usage record to</text>
+<text x="724" y="430.5" font-size="12.5" font-weight="400" fill="#3D4F58">billing</text>
+<rect x="910" y="352" width="250" height="90" rx="10" fill="#F9FBFA" stroke="#889397" stroke-width="1.5"/>
+<circle cx="939" cy="397" r="15" fill="#E8EDEB"/><g transform="translate(930,388) scale(1.125)" fill="#3D4F58"><path d="M3 13V7h4.5A1.5 1.5 0 0 0 9 5.5V1h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2"/><path d="M7.833 1h-.919a1 1 0 0 0-.707.293L3.293 4.207A1 1 0 0 0 3 4.914v.92h3.833a1 1 0 0 0 1-1z"/></g>
+<text x="964" y="384" font-size="15" font-weight="700" fill="#001E2B">Receipt</text>
+<text x="964" y="401.5" font-size="12.5" font-weight="400" fill="#3D4F58">verifiable, for every</text>
+<text x="964" y="419" font-size="12.5" font-weight="400" fill="#3D4F58">state change</text>
+<path d="M230,397 L246,397" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M440,397 L456,397" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M650,397 L666,397" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M890,397 L906,397" fill="none" stroke="#3D4F58" stroke-width="1.6" marker-end="url(#m3D4F58)"/>
+<path d="M975,294 L975,325 L345,325 L345,348" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<text x="800" y="319" font-size="12" font-weight="400" fill="#5C6C75" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">watches</text>
+<path d="M1105,352 L1105,298" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<text x="1115" y="332" font-size="12" font-weight="400" fill="#5C6C75" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">writes</text>
+<rect x="1210" y="130" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="1239" cy="175" r="15" fill="#E8EDEB"/><g transform="translate(1230,166) scale(1.125)" fill="#3D4F58"><path d="M1 3.25C1 2.56 1.56 2 2.25 2h11.5c.69 0 1.25.56 1.25 1.25v9.5c0 .69-.56 1.25-1.25 1.25H2.25C1.56 14 1 13.44 1 12.75zm2 4.12V4h4.37v3.37zm0 1.25V12h4.37V8.62zM8.62 12H13V8.62H8.62zM13 7.37V4H8.62v3.37z" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="1264" y="156" font-size="15" font-weight="700" fill="#001E2B">This page's</text>
+<text x="1264" y="175" font-size="15" font-weight="700" fill="#001E2B">ledger</text>
+<text x="1264" y="192.5" font-size="12.5" font-weight="400" fill="#3D4F58">the application's</text>
+<text x="1264" y="210" font-size="12.5" font-weight="400" fill="#3D4F58">receipts</text>
+<rect x="1210" y="270" width="190" height="90" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="1239" cy="315" r="15" fill="#E8EDEB"/><g transform="translate(1230,306) scale(1.125)" fill="#3D4F58"><path d="m6.273 2.893-.998 2.995c-.1.3-.336.536-.636.637l-2.995.998a.503.503 0 0 0 0 .954l2.995.998c.3.1.536.336.636.637l.998 2.995a.503.503 0 0 0 .955 0l.998-2.995c.1-.3.336-.536.636-.637l2.995-.998a.503.503 0 0 0 0-.954l-2.995-.998c-.3-.1-.536-.336-.636-.637l-.998-2.995a.503.503 0 0 0-.955 0M12.547 1.172l-.231.693c-.1.3-.336.536-.636.636l-.694.231c-.229.077-.229.401 0 .477l.694.231c.3.1.536.336.636.637l.23.693c.077.229.402.229.478 0l.231-.693c.1-.3.336-.536.636-.637l.693-.23c.23-.077.23-.401 0-.478l-.693-.23c-.3-.1-.536-.337-.636-.637l-.231-.693a.251.251 0 0 0-.477 0M12.547 11.23l-.231.693c-.1.3-.336.536-.636.636l-.694.232c-.229.076-.229.4 0 .477l.694.23c.3.1.536.337.636.637l.23.693c.077.23.402.23.478 0l.231-.693c.1-.3.336-.536.636-.636l.693-.231c.23-.077.23-.401 0-.477l-.693-.232c-.3-.1-.536-.335-.636-.636l-.231-.693a.251.251 0 0 0-.477 0"/></g>
+<text x="1264" y="310.75" font-size="15" font-weight="700" fill="#001E2B">The assistant</text>
+<text x="1264" y="328.25" font-size="12.5" font-weight="400" fill="#3D4F58">MCP, read-only</text>
+<rect x="1210" y="378" width="190" height="64" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5" stroke-dasharray="6 4"/>
+<circle cx="1239" cy="410" r="15" fill="#E8EDEB"/><g transform="translate(1230,401) scale(1.125)" fill="#3D4F58"><path d="M1 13V7h4.5A1.5 1.5 0 0 0 7 5.5V1h2a2 2 0 0 1 2 2v4.515l-.09-.008a2.5 2.5 0 0 0-2.522 1.61l-1.06 2.808A2.5 2.5 0 0 0 5.59 15H3a2 2 0 0 1-2-2M4.914 1h.92v3.833a1 1 0 0 1-1 1H1v-.919a1 1 0 0 1 .293-.707L2.5 3l1.707-1.707A1 1 0 0 1 4.914 1M10.8 9.003a1 1 0 0 1 .904.784l.61 2.792.508-.714a1 1 0 0 1 .814-.42H15a1 1 0 0 1 0 2h-.848l-1.519 2.135a1 1 0 0 1-1.792-.367l-.371-1.701-.444 1.175a1 1 0 0 1-.935.646H8a1 1 0 1 1 0-2h.4l1.392-3.686a1 1 0 0 1 1.008-.644" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="1264" y="403" font-size="14" font-weight="700" fill="#001E2B">Next</text>
+<text x="1264" y="420.5" font-size="12.5" font-weight="400" fill="#3D4F58">scheduled capacity</text>
+<text x="1264" y="438" font-size="12.5" font-weight="400" fill="#3D4F58">reservations</text>
+<path d="M1160,240 L1185,240 L1185,175 L1206,175" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<path d="M1160,252 L1185,252 L1185,315 L1206,315" fill="none" stroke="#00684A" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#m00684A)"/>
+<rect x="40" y="470" width="1120" height="116" rx="14" fill="#F4F6F5" fill-opacity="0.55" stroke="#C1C7C6" stroke-width="1.25" stroke-dasharray="6 5"/>
+<text x="56" y="494" font-size="11.5" font-weight="700" fill="#5C6C75" letter-spacing="1">SOURCE SYSTEMS</text>
+<rect x="330" y="500" width="240" height="74" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="359" cy="537" r="15" fill="#E8EDEB"/><g transform="translate(350,528) scale(1.125)" fill="#3D4F58"><path d="M1 13V7h4.5A1.5 1.5 0 0 0 7 5.5V1h2a2 2 0 0 1 2 2v4.515l-.09-.008a2.5 2.5 0 0 0-2.522 1.61l-1.06 2.808A2.5 2.5 0 0 0 5.59 15H3a2 2 0 0 1-2-2M4.914 1h.92v3.833a1 1 0 0 1-1 1H1v-.919a1 1 0 0 1 .293-.707L2.5 3l1.707-1.707A1 1 0 0 1 4.914 1M10.8 9.003a1 1 0 0 1 .904.784l.61 2.792.508-.714a1 1 0 0 1 .814-.42H15a1 1 0 0 1 0 2h-.848l-1.519 2.135a1 1 0 0 1-1.792-.367l-.371-1.701-.444 1.175a1 1 0 0 1-.935.646H8a1 1 0 1 1 0-2h.4l1.392-3.686a1 1 0 0 1 1.008-.644" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="384" y="526" font-size="15" font-weight="700" fill="#001E2B">AMF · UDM</text>
+<text x="384" y="543.5" font-size="12.5" font-weight="400" fill="#3D4F58">registration, and the</text>
+<text x="384" y="561" font-size="12.5" font-weight="400" fill="#3D4F58">subscriber's device</text>
+<rect x="590" y="500" width="240" height="74" rx="10" fill="#FFFFFF" stroke="#889397" stroke-width="1.5"/>
+<circle cx="619" cy="537" r="15" fill="#E8EDEB"/><g transform="translate(610,528) scale(1.125)" fill="#3D4F58"><path d="M1 13V7h4.5A1.5 1.5 0 0 0 7 5.5V1h2a2 2 0 0 1 2 2v4.515l-.09-.008a2.5 2.5 0 0 0-2.522 1.61l-1.06 2.808A2.5 2.5 0 0 0 5.59 15H3a2 2 0 0 1-2-2M4.914 1h.92v3.833a1 1 0 0 1-1 1H1v-.919a1 1 0 0 1 .293-.707L2.5 3l1.707-1.707A1 1 0 0 1 4.914 1M10.8 9.003a1 1 0 0 1 .904.784l.61 2.792.508-.714a1 1 0 0 1 .814-.42H15a1 1 0 0 1 0 2h-.848l-1.519 2.135a1 1 0 0 1-1.792-.367l-.371-1.701-.444 1.175a1 1 0 0 1-.935.646H8a1 1 0 1 1 0-2h.4l1.392-3.686a1 1 0 0 1 1.008-.644" fill-rule="evenodd" clip-rule="evenodd"/></g>
+<text x="644" y="526" font-size="15" font-weight="700" fill="#001E2B">RAN · NWDAF</text>
+<text x="644" y="543.5" font-size="12.5" font-weight="400" fill="#3D4F58">cell load and network</text>
+<text x="644" y="561" font-size="12.5" font-weight="400" fill="#3D4F58">analytics</text>
+<path d="M450,500 L450,298" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+<text x="462" y="482" font-size="12" font-weight="400" fill="#5C6C75" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Atlas Stream Processing</text>
+<path d="M660,500 L660,298" fill="none" stroke="#00684A" stroke-width="1.6" marker-end="url(#m00684A)"/>
+</svg>

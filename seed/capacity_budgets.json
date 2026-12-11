@@ -1,0 +1,8 @@
+[
+  { "budget_id": "site-connectivity:DE-BY", "product_id": "site-connectivity", "area": "DE-BY", "unit": "sites", "budget": 3, "committed": 0 },
+  { "budget_id": "site-connectivity:DE-HH", "product_id": "site-connectivity", "area": "DE-HH", "unit": "sites", "budget": 1, "committed": 0 },
+  { "budget_id": "quality-on-demand:DE-BY:QOS_L", "product_id": "quality-on-demand", "area": "DE-BY", "unit": "sessions", "profile": "QOS_L", "budget": 4, "committed": 0 },
+  { "budget_id": "quality-on-demand:DE-BY:QOS_M", "product_id": "quality-on-demand", "area": "DE-BY", "unit": "sessions", "profile": "QOS_M", "budget": 4, "committed": 0 },
+  { "budget_id": "quality-on-demand:DE-BY:QOS_S", "product_id": "quality-on-demand", "area": "DE-BY", "unit": "sessions", "profile": "QOS_S", "budget": 4, "committed": 0 },
+  { "budget_id": "quality-on-demand:DE-HH:QOS_L", "product_id": "quality-on-demand", "area": "DE-HH", "unit": "sessions", "profile": "QOS_L", "budget": 1, "committed": 0 }
+]

@@ -1,0 +1,95 @@
+/* The products panel: a list of product lines beside the selected line's three boxes, each scrolling on its own */
+.master {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+}
+
+.list li + li {
+  border-top: 1px solid var(--via-color-border-secondary, #e8edeb);
+}
+
+.listItem {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--via-color-text-secondary);
+}
+
+.listItem:hover {
+  background: var(--via-color-background-secondary, #f9fbfa);
+}
+
+.listItem.on {
+  color: var(--via-color-text-primary);
+  font-weight: 600;
+  background: var(--via-color-background-secondary, #f9fbfa);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 1.6fr);
+  gap: 12px;
+}
+
+/* the column scrolls; the sample inside it doesn't scroll a second time */
+.cols .col pre {
+  max-height: none;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--via-color-border-secondary, #e8edeb);
+  border-radius: 8px;
+}
+
+.col h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--via-color-border-secondary, #e8edeb);
+}
+
+.detailFoot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 1100px) {
+  .master,
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

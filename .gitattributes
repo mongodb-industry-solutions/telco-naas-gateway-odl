@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+# Imported third-party contracts are stored byte for byte (sha256 recorded in each SOURCE.md); never normalise.
+contracts/**/*.yaml -text
+contracts/**/*.feature -text
+contracts/**/LICENSE -text
+contracts/**/*.json -text
+
+# Windows batch files run under cmd.exe, which expects CRLF (demo.cmd).
+*.cmd text eol=crlf

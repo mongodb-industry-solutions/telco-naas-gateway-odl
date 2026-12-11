@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Fiber Availability
+  version: 0.1.0
+  description: |
+    Operator-defined API of the Network Gateway (not a CAMARA API; no CAMARA equivalent exists). Authored in this
+    repository as the contract with an external fiber-availability service, the system of record for fixed-access
+    inventory.
+
+    A request-time product: the gateway governs the call, asks the system of record for fixed-access
+    inventory (the external service) at the answer, projects its response and writes a receipt. It stores the
+    receipt, never the inventory.
+
+    **Boundary:** the answer is about proximity and simulated port occupancy only. It is not a service-activation
+    promise and not an installation date.
+
+    **Mapping from the source's CtoAvailability:** simulated_available → proximity_available; simulated_full →
+    proximity_full; no_cto_in_radius → no_nearby_network; unknown → indeterminate. An incomplete search
+    (`complete: false`) is answered `indeterminate`, never refused.
+
+    Coordinates only: geocoding an address is not the gateway's. The request's location is personal
+    data, as a phone number is: the receipt keeps a hash of the request, never the coordinates.
+servers:
+  - url: "{apiRoot}/fiber-availability/v0"
+    variables:
+      apiRoot:
+        default: http://localhost:8700/p/fiber-availability
+        description: API root, /p/{product_id} on the Network Gateway's answer service.
+paths:
+  /check:
+    post:
+      operationId: checkFiberAvailability
+      summary: Is there fiber near this location, with a free port?
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FiberAvailabilityRequest"
+      responses:
+        "200":
+          description: Fiber availability near the location, from the system of record at the time of the call.
+          headers:
+            x-correlator:
+              $ref: "#/components/headers/x-correlator"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FiberAvailability"
+        "400":
+          $ref: "#/components/responses/Generic400"
+        "401":
+          $ref: "#/components/responses/Generic401"
+        "403":
+          $ref: "#/components/responses/Generic403"
+        "404":
+          $ref: "#/components/responses/Generic404"
+        "429":
+          $ref: "#/components/responses/Generic429"
+        "503":
+          $ref: "#/components/responses/Generic503"
+components:
+  headers:
+    x-correlator:
+      description: Correlation id for the different services
+      schema:
+        type: string
+        pattern: ^[a-zA-Z0-9-_:;.\/<>{}]{0,256}$
+  schemas:
+    Location:
+      type: object
+      additionalProperties: false
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+          description: Latitude, WGS 84.
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+          description: Longitude, WGS 84.
+    FiberAvailabilityRequest:
+      type: object
+      additionalProperties: false
+      required: [location]
+      properties:
+        location:
+          $ref: "#/components/schemas/Location"
+        radiusM:
+          type: integer
+          minimum: 1
+          maximum: 20000
+          default: 300
+          description: How far to look for a terminal, in metres.
+    Terminal:
+      type: object
+      required: [ref, distanceM]
+      properties:
+        ref:
+          type: string
+          pattern: ^T-[0-9a-f]{16}$
+          description: An opaque, stable reference for the terminal (CTO), never its id in the system of record (whose id
+            is the terminal's coordinates, which would locate the customer).
+        distanceM:
+          type: number
+          minimum: 0
+          description: Distance from the location, in metres.
+        availablePorts:
+          type: integer
+          minimum: 0
+          description: Free ports on the terminal in the inventory's simulated occupancy.
+    FiberAvailability:
+      type: object
+      required: [status, radiusM, complete]
+      properties:
+        status:
+          type: string
+          enum: [proximity_available, proximity_full, no_nearby_network, indeterminate]
+        nearestTerminal:
+          $ref: "#/components/schemas/Terminal"
+        alternativeTerminal:
+          $ref: "#/components/schemas/Terminal"
+        radiusM:
+          type: number
+          description: The radius searched, in metres.
+        inventoryVersion:
+          type: string
+          description: The occupancy generation the answer was read from.
+        asOf:
+          type: string
+          format: date-time
+          description: When that generation was produced.
+        complete:
+          type: boolean
+          description: Whether the system of record completed the search.
+        receiptRef:
+          type: string
+          description: The receipt that records this answer.
+    ErrorInfo:
+      type: object
+      required: [status, code, message]
+      properties:
+        status:
+          type: integer
+          description: HTTP response status code
+        code:
+          type: string
+          description: A human-readable code to describe the error
+        message:
+          type: string
+          description: A human-readable description of what the event represents
+  responses:
+    Generic400:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorInfo"
+              - type: object
+                properties:
+                  status:
+                    enum: [400]
+                  code:
+                    enum: [INVALID_ARGUMENT]
+    Generic401:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorInfo"
+              - type: object
+                properties:
+                  status:
+                    enum: [401]
+                  code:
+                    enum: [UNAUTHENTICATED]
+    Generic403:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorInfo"
+              - type: object
+                properties:
+                  status:
+                    enum: [403]
+                  code:
+                    enum: [PERMISSION_DENIED]
+    Generic404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorInfo"
+              - type: object
+                properties:
+                  status:
+                    enum: [404]
+                  code:
+                    enum: [NOT_FOUND]
+    Generic429:
+      description: Too Many Requests
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorInfo"
+              - type: object
+                properties:
+                  status:
+                    enum: [429]
+                  code:
+                    enum: [QUOTA_EXCEEDED, TOO_MANY_REQUESTS]
+    Generic503:
+      description: Service Unavailable. The system of record didn't answer in time, or answered something the gateway could not vouch for.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorInfo"
+              - type: object
+                properties:
+                  status:
+                    enum: [503]
+                  code:
+                    enum: [UNAVAILABLE]

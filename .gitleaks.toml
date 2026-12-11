@@ -1,0 +1,9 @@
+# Gitleaks reads this file from the scanned folder. It keeps the default rules and excludes one file.
+title = "telco-naas-gateway-odl"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The CAMARA SIM Swap Subscriptions specification, imported unchanged, has two accessToken examples that look like keys. They are illustrations in the published specification, not credentials."
+paths = ['''contracts/camara/sim-swap/r3\.3/sim-swap-subscriptions\.yaml''']
