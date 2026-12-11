@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/line_whitelist.schema.json",
+  "title": "line_whitelist — the numbers preproduction and the operator's own test may answer for",
+  "description": "The number rule: preproduction (certified and live products, approved test-only grants) and studio-default (a validated product, the operator's test) answer only for these lines; any other is 403 PERMISSION_DENIED on the wire and DENY [LINE_NOT_WHITELISTED] on the receipt. Sandbox answers for any line in the estate (all synthetic); production for all. The narrative set stands in for the lines a developer would whitelist (Telefónica's production-mode Sandbox). Keyed by the number's hash: no number is stored.",
+  "type": "object",
+  "required": [
+    "subscriber_id",
+    "msisdn_hash"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {},
+    "subscriber_id": {
+      "type": "string",
+      "pattern": "^sub-[0-9]{6}$"
+    },
+    "msisdn_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

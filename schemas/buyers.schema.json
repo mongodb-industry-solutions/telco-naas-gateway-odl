@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/buyers.schema.json",
+  "title": "buyers — organisation, partner, application, principal: four facts, kept separate",
+  "description": "Who is buying, through whom, as which application, authenticated as which principal. callback is the CSP-visible destination and the visibility boundary: for an application routed via a partner, it is the partner's.",
+  "type": "object",
+  "definitions": { "date": { "description": "BSON date, in MongoDB Extended JSON (relaxed) form.", "type": "object", "required": ["$date"],
+    "additionalProperties": false, "properties": { "$date": { "type": "string", "format": "date-time" } } } },
+  "required": ["buyer_id", "kind", "name", "status"],
+  "properties": {
+    "_id": {},
+    "buyer_id": { "type": "string" },
+    "kind": { "type": "string", "enum": ["organisation", "partner", "application", "principal"] },
+    "name": { "type": "string" },
+    "organisation_id": { "type": "string", "description": "applications and principals: the owning organisation" },
+    "partner_id": { "type": "string", "description": "applications routed via a partner" },
+    "application_id": { "type": "string", "description": "principals: the application they authenticate as" },
+    "route": { "type": "string", "enum": ["direct", "via_partner", "internal"], "description": "internal: the operator's own channel buying its own product (Retail · In-store assistant), rated as an internal chargeback to its cost centre." },
+    "cost_centre": { "type": "string", "description": "internal applications: the cost centre an INTERNAL_CHARGEBACK is rated to." },
+    "principal_type": { "type": "string", "enum": ["agent", "service", "presenter", "harness"],
+      "description": "principals: each has its own credential, and the receipt's caller comes from its type, never from the request: agent → agent, service → client, presenter (the console) → console, harness (the live checks) → harness." },
+    "purposes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^dpv:" },
+      "description": "principals: the DPV purposes it may be issued a token for; each token carries exactly one (CAMARA's profile). An agent has one." },
+    "environments": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+      "description": "principals: the environments it may be issued a token for. Checked again on every call: a token whose environment is no longer allowed is refused DENY [ENVIRONMENT]." },
+    "acts_for": { "type": "array", "uniqueItems": true, "items": { "type": "string" },
+      "description": "presenter and harness principals: the applications it may act for. The token names the application and records this principal as the actor (RFC 8693 act); so does the receipt." },
+    "allowed_products": { "type": "array", "uniqueItems": true, "items": { "type": "string" },
+      "description": "principals: the principal's product allow-list, each entry a product_id or a product_line (every tier of it). Checked after the application's grant, so it only narrows: it can take away what the application holds, never add to it. Absent: no narrowing (a service principal is its application). Required for an agent." },
+    "rate_limit": { "type": "object", "required": ["limit", "window"], "additionalProperties": false,
+      "description": "principals: the per-principal brake, counted across every product it calls; beyond it, 429 and DENY [RATE_LIMIT]. Coarse by design: suspension is the kill switch. Required for an agent.",
+      "properties": { "limit": { "type": "integer", "minimum": 1 }, "window": { "type": "string", "enum": ["minute"] } } },
+    "registered": { "type": "object", "required": ["at", "by", "session_id"], "additionalProperties": false,
+      "description": "principals registered at the desk, not seeded: when, by whom, in which session. The baseline removes them (a session leaves no principal behind), each a deregistered credential event.",
+      "properties": { "at": { "$ref": "#/definitions/date" }, "by": { "type": "string" }, "session_id": { "type": "string" } } },
+    "fleet": { "type": "boolean", "description": "applications and principals: the scripted agent fleet. Receipts carry traffic: fleet, and settlement shows them apart." },
+    "attribution_basis": { "type": "string", "enum": ["registry_mapping", "partner_assertion", "unknown"] },
+    "callback": {
+      "type": "object", "required": ["url", "owner"], "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string" },
+        "owner": { "type": "string", "enum": ["application", "partner"] }
+      }
+    },
+    "settlement": { "type": "object", "additionalProperties": false, "required": ["share", "basis"],
+                    "description": "partners: how the partner is settled. share is the partner's part of the revenue from its applications' rated calls (0–1); the operator keeps the rest. A configured parameter, shown as one, not a market figure.",
+                    "properties": { "share": { "type": "number", "minimum": 0, "maximum": 1 },
+                                    "basis": { "type": "string", "description": "What the share applies to, in words, as shown on the Settlement page." } } },
+    "order_callback": { "type": "string", "description": "partners: where the partner's TMF931 listeners are, as a registered hub would record it (TMF931 /hub isn't served in the demo). The desk posts ApiProductOrderStateChangeEvent to {order_callback}/listener/apiProductOrderStateChangeEvent, through the simulated partner sink at that path." },
+    "status": { "type": "string", "enum": ["active", "suspended"], "description": "A suspended principal is refused a token, and every call with a token it already holds is refused DENY [SUSPENDED] at once (the kill switch, set at the desk)." },
+    "internal": { "type": "boolean", "description": "The operator's own (the Studio's test application, app-studio-test, and its organisation): never a buyer, never listed with the customers, never billed (its calls are caller: console, sandbox only)." }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "application" } }, "required": ["kind"] }, "then": { "properties": { "organisation_id": {}, "route": {}, "attribution_basis": {} }, "required": ["organisation_id", "route", "attribution_basis"] } },
+    { "if": { "properties": { "kind": { "const": "principal" } }, "required": ["kind"] },
+      "then": { "properties": { "application_id": {}, "acts_for": {}, "principal_type": {}, "purposes": {}, "environments": {} },
+                "required": ["principal_type", "purposes", "environments"],
+                "anyOf": [{ "properties": { "application_id": {} }, "required": ["application_id"] }, { "properties": { "acts_for": {} }, "required": ["acts_for"] }] } },
+    { "if": { "properties": { "kind": { "const": "principal" }, "principal_type": { "const": "agent" } }, "required": ["kind", "principal_type"] },
+      "then": { "properties": { "allowed_products": {}, "rate_limit": {} }, "required": ["allowed_products", "rate_limit"] } },
+    { "if": { "properties": { "route": { "const": "via_partner" } }, "required": ["route"] }, "then": { "properties": { "partner_id": {} }, "required": ["partner_id"] } }
+  ]
+}

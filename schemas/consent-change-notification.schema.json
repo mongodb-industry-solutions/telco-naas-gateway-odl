@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/consent-change-notification.schema.json",
+  "title": "Consent change notification — the consent platform's webhook the receiver accepts (our documented shape)",
+  "description": "Consent platforms' webhooks are vendor-specific (no public standard schema); the vocabulary is the standard: purposes are W3C DPV IRIs. The receiver validates against this schema, tokenises msisdn and publishes one envelope to consent.changes. Projection: legal_basis.<purpose> = {basis, status, version, ts}. Per purpose only in this build.",
+  "type": "object",
+  "required": ["eventId", "eventTime", "subject", "purpose", "basis", "status", "version"],
+  "properties": {
+    "eventId": { "type": "string", "minLength": 1, "description": "The platform's own id for this change; the envelope's event_id is consent:<eventId>, so a retried webhook is idempotent." },
+    "eventTime": { "type": "string", "format": "date-time", "description": "When the change took effect at the platform: event_time, then as_of.legal_basis." },
+    "subject": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "msisdn": { "type": "string", "pattern": "^\\+?[0-9]{5,15}$", "description": "Tokenised by the receiver; never enters the envelope." },
+        "externalId": { "type": "string", "pattern": "^[^@]+@[^@]+$" }
+      }
+    },
+    "purpose": { "type": "string", "pattern": "^dpv:[A-Za-z]+$", "description": "W3C DPV purpose, e.g. dpv:FraudPreventionAndDetection, dpv:ServiceProvision." },
+    "basis": { "type": "string", "enum": ["consent", "contract", "legitimate_interest"] },
+    "status": { "type": "string", "enum": ["granted", "withdrawn", "expired"] },
+    "version": { "type": "string", "minLength": 1, "description": "The platform's version of this basis, e.g. lb-2; a withdrawal advances it." },
+    "application": { "type": "string", "description": "Optional: the application the basis is scoped to. Recorded, not keyed on, in this build." }
+  }
+}

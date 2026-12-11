@@ -1,0 +1,29 @@
+[
+  { "$match": { "family": "sim_changes", "wall_time": { "$gte": { "$date": "{{lookback_since}}" } } } },
+  { "$setWindowFields": {
+      "sortBy": { "wall_time": 1 },
+      "output": { "prev_wall_time": { "$shift": { "output": "$wall_time", "by": -1 } } } } },
+  { "$match": {
+      "wall_time": { "$gte": { "$date": "{{since}}" } },
+      "late": false,
+      "context": { "$ne": "induced_downtime" },
+      "prev_wall_time": { "$ne": null },
+      "$expr": { "$lt": [ { "$dateDiff": { "startDate": "$prev_wall_time", "endDate": "$wall_time", "unit": "second" } }, {{cold_gap_s}} ] } } },
+  { "$group": {
+      "_id": { "$dateTrunc": { "date": "$wall_time", "unit": "{{bin_unit}}", "binSize": {{bin_size}} } },
+      "n": { "$sum": 1 },
+      "commit": { "$push": "$lag_ms" },
+      "merge": { "$push": { "$cond": [ { "$ifNull": ["$merge_time", false] }, { "$subtract": ["$merge_time", "$event_time"] }, "$$REMOVE" ] } } } },
+  { "$set": {
+      "commit": { "$sortArray": { "input": "$commit", "sortBy": 1 } },
+      "merge": { "$sortArray": { "input": "$merge", "sortBy": 1 } } } },
+  { "$project": {
+      "_id": 0,
+      "bucket": "$_id",
+      "n": 1,
+      "commit_p50": { "$arrayElemAt": ["$commit", { "$subtract": [ { "$max": [1, { "$ceil": { "$multiply": [0.50, { "$size": "$commit" }] } }] }, 1 ] }] },
+      "commit_p95": { "$arrayElemAt": ["$commit", { "$subtract": [ { "$max": [1, { "$ceil": { "$multiply": [0.95, { "$size": "$commit" }] } }] }, 1 ] }] },
+      "merge_p50": { "$arrayElemAt": ["$merge", { "$subtract": [ { "$max": [1, { "$ceil": { "$multiply": [0.50, { "$size": "$merge" }] } }] }, 1 ] }] },
+      "merge_p95": { "$arrayElemAt": ["$merge", { "$subtract": [ { "$max": [1, { "$ceil": { "$multiply": [0.95, { "$size": "$merge" }] } }] }, 1 ] }] } } },
+  { "$sort": { "bucket": 1 } }
+]

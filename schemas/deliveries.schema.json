@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/deliveries.schema.json",
+  "title": "deliveries — one per CSP-visible destination per source event",
+  "description": "State machine: EVALUATING → SUPPRESSED_AUTHORIZATION | HELD_FRESHNESS | DISPATCHED → ACKNOWLEDGED | FAILED_RETRYABLE → RETRY_n → ACKNOWLEDGED | EXHAUSTED → DEAD_LETTER. Retry only from FAILED_RETRYABLE (transport); never from SUPPRESSED or HELD — enforced by the emission service, not expressible here. The visibility boundary is callback.owner. One receipt per delivery, written once at the terminal state. A delivery dead-letter is not the ingest DLQ.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] }
+  },
+  "required": ["delivery_id", "source_event_id", "subscription_id", "application_id", "callback", "environment", "state", "idempotency_key"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {},
+    "delivery_id": { "type": "string" },
+    "source_event_id": { "type": "string", "description": "The envelope event_id that caused this delivery." },
+    "subscription_id": { "type": "string" },
+    "product_id": { "type": "string" },
+    "subscriber_id": { "type": "string" },
+    "family": { "type": "string", "description": "The fact family whose arrival caused it (from the product's fields)." },
+    "event_time": { "$ref": "#/definitions/date", "description": "The arriving entry's source time: the CloudEvent's time." },
+    "late": { "type": "boolean", "description": "The entry arrived behind a newer fact already on the record. Delivered anyway: a push always delivers; lateness is visible in time." },
+    "created_at": { "$ref": "#/definitions/date" },
+    "updated_at": { "$ref": "#/definitions/date" },
+    "held_since": { "$ref": "#/definitions/date", "description": "HELD_FRESHNESS: when the hold began (the consent feed beyond its objective, the record saying granted)." },
+    "hold_exceeded_at": { "$ref": "#/definitions/date", "description": "When the hold passed its bound: surfaced as the freshness_hold exception; the delivery stays held until it can be evaluated." },
+    "next_attempt_at": { "$ref": "#/definitions/date", "description": "RETRY_n: when the next transport attempt is due." },
+    "entry": { "type": "object", "description": "The arriving fact entry, as merged (internal: only the product's fields reach the event)." },
+    "event": { "type": "object", "description": "The CloudEvent as dispatched; retries resend it unchanged." },
+    "decision": { "type": "object", "description": "The governance at evaluation (grant, legal-basis version, reasons, each feed's watermark), for the receipt." },
+    "evaluated_at": { "$ref": "#/definitions/date", "description": "When a held delivery was re-evaluated: held_ms ends here." },
+    "history": {
+      "type": "array", "maxItems": 64, "description": "Every state the delivery passed through, in order: a handful (evaluate, hold, dispatch, at most three retries, a terminal state).",
+      "items": { "type": "object", "required": ["state", "at"], "properties": { "state": { "type": "string" }, "at": { "$ref": "#/definitions/date" } } }
+    },
+    "application_id": { "type": "string" },
+    "partner_id": { "type": "string", "description": "Present when the application is routed via a partner." },
+    "callback": {
+      "type": "object", "required": ["url", "owner"], "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string" },
+        "owner": { "type": "string", "enum": ["application", "partner"], "description": "The CSP-visible destination's owner: the visibility boundary." }
+      }
+    },
+    "environment": { "$ref": "#/definitions/environment" },
+    "state": {
+      "type": "string",
+      "anyOf": [
+        { "enum": ["EVALUATING", "SUPPRESSED_AUTHORIZATION", "HELD_FRESHNESS", "DISPATCHED", "ACKNOWLEDGED", "FAILED_RETRYABLE", "EXHAUSTED", "DEAD_LETTER"] },
+        { "pattern": "^RETRY_[1-9][0-9]*$" }
+      ]
+    },
+    "attempts": {
+      "type": "array", "maxItems": 8,
+      "items": {
+        "type": "object", "required": ["n", "at", "outcome"],
+        "properties": {
+          "n": { "type": "integer", "minimum": 1 },
+          "at": { "$ref": "#/definitions/date" },
+          "outcome": { "type": "string", "examples": ["ACKNOWLEDGED", "FAILED_RETRYABLE", "TIMEOUT"] },
+          "http_status": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "retry_policy": {
+      "type": "object", "required": ["schedule_s", "max"],
+      "properties": {
+        "schedule_s": { "type": "array", "maxItems": 8, "items": { "type": "number", "minimum": 0 }, "examples": [[1, 5, 30]] },
+        "max": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "idempotency_key": { "type": "string", "description": "source_event_id + subscription_id: a Kafka replay never creates a second delivery." },
+    "receipt_id": { "type": "string", "description": "Written once, at the terminal state." }
+  }
+}

@@ -1,0 +1,252 @@
+/* The landing's three slides: full screen, the SVG palette, Lexend Deca.
+   The palette is the slides' own (the landing takes it; the console keeps its own template's tokens). */
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-300.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.frame {
+  --sl-ground: #001e2b;
+  --sl-accent: #00ed64;
+  --sl-text: #fff;
+  --sl-ink: #001e2b;
+  --sl-rail-off: #fff;
+  --sl-rail-edge: #5fc9d8;
+  --sl-button: #00684a;
+  --sl-pill: #00684a;
+  --sl-ghost: #dfe5e3;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 32px 20px;
+  background: var(--sl-ground);
+  color: var(--sl-text);
+  font-family: "Lexend Deca", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* the progress rail, centred; Skip at the top right */
+.head {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 78px;
+}
+
+.progress {
+  width: min(660px, 56%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.count {
+  color: var(--sl-accent);
+  font-size: 13px;
+}
+
+.steps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.step {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sl-accent);
+  font: inherit;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.step:hover span:last-child {
+  text-decoration: underline;
+}
+
+.bar {
+  display: block;
+  height: 11px;
+  border: 2px solid var(--sl-rail-edge);
+  background: var(--sl-rail-off);
+}
+
+.step[aria-current="step"] .bar {
+  border-color: var(--sl-accent);
+  background: var(--sl-accent);
+}
+
+.skip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 11px 20px;
+  background: #fff;
+  color: var(--sl-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip:hover {
+  background: var(--sl-accent);
+}
+
+.heading {
+  margin: 4px 0 0;
+  max-width: 1280px;
+  color: var(--sl-accent);
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.heading strong {
+  font-weight: 700;
+}
+
+/* the picture (16:9, with its own ground) beside the copy */
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 36px;
+}
+
+.picture {
+  overflow: hidden;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.copy {
+  font-size: clamp(15px, 1.4vw, 20px);
+  line-height: 1.35;
+  margin-top: -0.3em; /* the first line's cap height levels with the top of the drawing */
+}
+
+.copyLower {
+  margin-top: 4.2vw; /* the first line sits about 14% of the picture's height below its top */
+}
+
+.copy p,
+.copy ul {
+  margin: 0 0 14px;
+}
+
+.copy strong {
+  font-weight: 700;
+}
+
+.copy h2 {
+  margin: 20px 0 4px;
+  color: var(--sl-accent);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.copy ul {
+  padding-left: 22px;
+  list-style: disc outside;
+}
+
+.copy li {
+  margin-bottom: 6px;
+}
+
+.pills {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pill {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--sl-pill);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 46px;
+}
+
+.nav {
+  min-width: 124px;
+  padding: 11px 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.previous {
+  background: var(--sl-ghost);
+  color: var(--sl-ink);
+}
+
+.next {
+  background: var(--sl-button);
+  border-color: var(--sl-accent);
+  color: #fff;
+}
+
+.nav:hover {
+  filter: brightness(1.1);
+}
+
+.skip:focus-visible,
+.step:focus-visible,
+.nav:focus-visible {
+  outline: 3px solid var(--sl-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,495 @@
+/* The landing page: full screen, light theme, Lexend Deca. The earlier six-page styles
+   are in archive/landingSixPages.module.css. */
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-300.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Deca";
+  src: url("/fonts/lexend-deca-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.frame {
+  --lp-ink: #263740;
+  --lp-muted: #51636b;
+  --lp-line: #c8d5d9;
+  --lp-green: #00694d;
+  --lp-green-strong: #00df70;
+  --lp-green-ink: #003f30;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 24px 32px;
+  font-family: "Lexend Deca", ui-sans-serif, system-ui, sans-serif;
+  color: var(--lp-ink);
+}
+
+/* Back (left), the heading and the progress bar (centre), Skip (right) */
+.head {
+  width: 100%;
+  max-width: 1440px;
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 130px;
+  align-items: start;
+  gap: 12px;
+  min-height: 96px;
+}
+
+.back {
+  justify-self: start;
+}
+
+.skip {
+  justify-self: end;
+}
+
+.headCenter {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(20px, 2.1vw, 30px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--lp-ink);
+}
+
+/* three labelled steps: filled up to the current one, each a button */
+.progress {
+  width: min(590px, 82%);
+  margin: 17px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.progressStep {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lp-muted);
+  text-align: center;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.progressStep:hover {
+  color: var(--lp-green);
+}
+
+.progressStep[aria-current="step"] {
+  color: var(--lp-ink);
+}
+
+.bar {
+  display: block;
+  height: 9px;
+  border: 1px solid var(--lp-green);
+  background: #fff;
+}
+
+.progressStep.done .bar {
+  background: var(--lp-green);
+}
+
+.body {
+  width: 100%;
+  max-width: 1440px;
+  flex: 1;
+}
+
+/* step 2: the slide, then the green text panel */
+.architecture {
+  display: grid;
+  grid-template-columns: minmax(0, 2.8fr) minmax(330px, 1fr);
+  align-items: stretch;
+  width: 100%;
+  background: var(--lp-green);
+  color: #fff;
+}
+
+.slide {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.archCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(20px, 2vw, 36px);
+  background: var(--lp-green);
+  color: #fff;
+}
+
+.archCopy h2 {
+  margin: 0 0 16px;
+  color: #fff;
+  font-size: clamp(20px, 2vw, 30px);
+  line-height: 1.12;
+  font-weight: 700;
+}
+
+.archText {
+  text-align: left;
+}
+
+.archText p,
+.archText ul,
+.archText li {
+  color: #fff;
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.28;
+  text-align: left;
+}
+
+.archText p {
+  margin: 0 0 12px;
+}
+
+.archText ul {
+  margin: 0 0 15px;
+  padding-left: 22px;
+  list-style: disc outside;
+}
+
+.archText li {
+  margin-bottom: 5px;
+  padding-left: 2px;
+}
+
+.cta {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lp-green-strong);
+  color: var(--lp-green-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.15;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.cta:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.cta:focus-visible {
+  outline: 3px solid #1686dc;
+  outline-offset: 2px;
+}
+
+.foot {
+  width: 100%;
+  max-width: 1440px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav {
+  min-width: 160px;
+}
+
+/* step 3: the customers on the left, a dark-green divider, the selected customer on the right */
+.watch {
+  display: grid;
+  grid-template-columns: 250px 3px minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.custList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.custBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--lp-green);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--lp-green);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.custBtn:hover:not(:disabled) {
+  background: #eef6f3;
+}
+
+.custBtn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.custOn,
+.custOn:hover:not(:disabled) {
+  background: var(--lp-green);
+  color: #fff;
+}
+
+.custIcon {
+  flex: none;
+}
+
+.divider {
+  background: var(--lp-green);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.brief {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* the tiles in a column, the request and the response beside them */
+.work {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tileCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.tile {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--lp-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.tileStep {
+  border: 1.5px solid #5fc9d8;
+  background: #bdeef4;
+}
+
+.tileProduct {
+  border: 1.5px solid #8466d6;
+  background: #fff;
+}
+
+.tileStep:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.tileProduct:hover:not(:disabled) {
+  background: #f1ecfc;
+}
+
+.tile:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.tile:focus-visible,
+.custBtn:focus-visible,
+.howBar:focus-visible {
+  outline: 3px solid #1686dc;
+  outline-offset: 2px;
+}
+
+.ioPanel {
+  min-width: 0;
+  min-height: 150px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--lp-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* the receipt row, then one gateway round-trip pill */
+.proof {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.receiptRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* the three documents and the trace, on their own row under the receipt's states */
+.docs {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.traceLink {
+  margin-left: 8px;
+  color: #0a62e8;  /* the document buttons' blue */
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--lp-green);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pill strong {
+  text-transform: none;
+}
+
+/* "How does this work?": a dark-green bar that opens into a rounded panel */
+.how {
+  margin-top: auto;
+}
+
+.howBar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lp-green);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.howOpen .howBar {
+  border-radius: 8px 8px 0 0;
+}
+
+.chevron {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.howPanel {
+  padding: 18px 22px;
+  border: 1.5px solid var(--lp-green);
+  border-radius: 0 0 14px 14px;
+  background: #fff;
+}
+
+.howPanel h2 {
+  margin: 0 0 10px;
+  color: var(--lp-green);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.howPanel p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.howPanel p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1100px) {
+  .watch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .divider {
+    height: 3px;
+  }
+
+  .custList {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .architecture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,40 @@
+# secrets
+.env
+.env.*
+*.pem
+*.key
+# virtual environments
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+# node
+node_modules/
+# next.js front end (frontend/)
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/AGENTS.md
+*.tsbuildinfo
+# editors / os
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+# logs and local data
+*.log
+/tmp/
+/data/
+# local credentials and state the setup writes (the agents' secrets, the gateway's signing key)
+.demo/

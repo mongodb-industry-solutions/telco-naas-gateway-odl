@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/maintenance.schema.json",
+  "title": "maintenance — the hosted demo's two coordination documents",
+  "description": "Two documents, written by the pods' maintainer (ingest/maintenance.py) and by the reset's hold-pods step, read by the console's maintenance route. `activity`: the last user action (a page load or a write through the console's /api/*), only ever moving forward. `lease`: idle or clearing; one findOneAndUpdate takes it, so two clears never overlap, and every pod stops its services while another holds it. Never archived by a reset.",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "nullable_date": { "anyOf": [{ "$ref": "#/definitions/date" }, { "type": "null" }] }
+  },
+  "oneOf": [
+    {
+      "title": "activity",
+      "type": "object",
+      "required": ["_id", "at", "host"],
+      "additionalProperties": false,
+      "properties": {
+        "_id": { "const": "activity" },
+        "at": { "$ref": "#/definitions/date", "description": "When the last user action happened (a source-stamped time of the console's request, never the polling)." },
+        "host": { "type": "string", "maxLength": 120, "description": "Where it happened: the pod's environment (for example staging or production)." }
+      }
+    },
+    {
+      "title": "lease",
+      "type": "object",
+      "required": ["_id", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "_id": { "const": "lease" },
+        "state": { "type": "string", "enum": ["idle", "clearing"] },
+        "by": { "type": ["string", "null"], "maxLength": 200, "description": "The holder: a pod (<environment>/<pod name>) or the laptop's cold reset (cold/…); null when idle." },
+        "kind": { "type": ["string", "null"], "enum": ["idle", "requested", "cold", null], "description": "Why it was taken: the idle threshold, a presenter's request, a cold reset." },
+        "started_at": { "$ref": "#/definitions/nullable_date" },
+        "lease_until": { "$ref": "#/definitions/nullable_date", "description": "When the lease expires (ten minutes after it was taken): an expired lease means the holder died, and the next clear resumes the reset at its failed step." },
+        "last": {
+          "type": "object",
+          "required": ["at", "result", "kind"],
+          "additionalProperties": false,
+          "properties": {
+            "at": { "$ref": "#/definitions/date", "description": "When the last clear ended." },
+            "result": { "type": "string", "maxLength": 300, "description": "ok, or why not (the reset's own words; it prints no secret)." },
+            "kind": { "type": "string", "enum": ["idle", "requested", "cold"] },
+            "reset_id": { "type": "string", "pattern": "^[0-9]{14}$", "description": "The `resets` record of a clear that ran." }
+          }
+        }
+      }
+    }
+  ]
+}

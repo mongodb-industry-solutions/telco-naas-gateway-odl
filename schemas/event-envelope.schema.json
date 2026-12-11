@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/event-envelope.schema.json",
+  "title": "Source event envelope (ADR-001)",
+  "description": "Every event entering the gateway from a simulated or real source. The envelope is the contract between /sim, Kafka and /ingest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "source", "event_type", "event_time", "received_time", "subject", "environment", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "description": "Idempotency key: <source>:<source_event_id>. Replays carry the same event_id." },
+    "source": { "type": "string", "enum": ["provisioning", "nef", "scef", "crm", "consent", "qos-monitoring", "network-function"], "description": "Owning system; also the Kafka topic family." },
+    "event_type": { "type": "string", "examples": ["sim_change", "device_change", "roaming_status", "ue_reachability", "forwarding_change", "consent_change", "kyc_change"] },
+    "event_time": { "type": "string", "format": "date-time", "description": "Source time — when the fact became true at the owning system. Becomes as_of on the fact." },
+    "received_time": { "type": "string", "format": "date-time", "description": "When the receiver or connector observed the event. source_lag = merge_time - event_time." },
+    "subject": {
+      "type": "object",
+      "required": ["msisdn_hash"],
+      "properties": {
+        "msisdn_hash": { "type": "string", "description": "Deterministic hash of the subscriber number. The raw number never enters the envelope." },
+        "subscriber_id": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "description": "Hash and optional subscriber id only. A raw number (msisdn, phoneNumber, …) here is an envelope-contract violation: the pipelines send it to the DLQ with _check = envelope."
+    },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"], "description": "Environment travels in the envelope (one Kafka cluster). Required; legacy events on the topic that lack it are treated as sandbox." },
+    "payload": { "type": "object", "description": "Event-type specific; projected at ingest — only registry-exposable fields survive." },
+    "schema_version": { "type": "string", "default": "1" }
+  }
+}

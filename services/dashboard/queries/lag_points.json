@@ -1,0 +1,22 @@
+[
+  { "$match": { "family": "sim_changes", "wall_time": { "$gte": { "$date": "{{lookback_since}}" } } } },
+  { "$setWindowFields": {
+      "sortBy": { "wall_time": 1 },
+      "output": { "prev_wall_time": { "$shift": { "output": "$wall_time", "by": -1 } } } } },
+  { "$match": { "wall_time": { "$gte": { "$date": "{{since}}" } } } },
+  { "$project": {
+      "_id": 0,
+      "event_id": "$_id",
+      "subscriber_id": 1,
+      "event_time": 1,
+      "wall_time": 1,
+      "late": 1,
+      "commit_lag_ms": "$lag_ms",
+      "merge_lag_ms": { "$cond": [ { "$ifNull": ["$merge_time", false] }, { "$subtract": ["$merge_time", "$event_time"] }, null ] },
+      "cold": { "$or": [
+        { "$eq": [ { "$ifNull": ["$prev_wall_time", null] }, null ] },
+        { "$gte": [ { "$dateDiff": { "startDate": "$prev_wall_time", "endDate": "$wall_time", "unit": "second" } }, {{cold_gap_s}} ] } ] },
+      "source_clock_ahead": { "$lt": ["$lag_ms", 0] },
+      "induced_downtime": { "$eq": ["$context", "induced_downtime"] } } },
+  { "$sort": { "wall_time": 1 } }
+]

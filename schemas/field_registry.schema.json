@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/field_registry.schema.json",
+  "title": "field_registry — what may be exposed, from where, under what rule (the remedy for meaning debt)",
+  "type": "object",
+  "required": ["field_id", "family", "source_dependency_id", "treatment", "description", "source_system", "mechanism", "storage_pattern", "data_type", "sensitivity", "exposure_forms", "allowed_purposes"],
+  "properties": {
+    "field_id": { "type": "string", "description": "path into subscriber_facts, or LV:<network-function>" },
+    "family": { "type": "string", "description": "Fact family the field belongs to, e.g. sim_changes." },
+    "source_dependency_id": { "type": "string", "description": "source_dependencies.dependency_id this field is projected from." },
+    "treatment": { "type": "string", "enum": ["direct", "derive_only", "restricted"], "description": "The Studio's eligibility: direct = may be exposed; derive_only = may feed a derived fact, never leave raw; restricted = never selectable." },
+    "description": { "type": "string" },
+    "source_system": { "type": "string" },
+    "mechanism": { "type": "string", "enum": ["NEF/SCEF-ME", "PROV-EVT", "CRM-EVT", "CMP-HOOK", "CAT-API", "NF-LIVE", "REQUEST-TIME-API"] },
+    "storage_pattern": { "type": "string", "enum": ["CS", "WH", "SS", "LV", "FO", "PT"] },
+    "data_type": { "type": "string" },
+    "sensitivity": { "type": "string", "enum": ["identifier", "PII", "state", "governance"] },
+    "exposure_forms": { "type": "array", "items": { "type": "string", "enum": ["boolean", "bucketed", "raw"] } },
+    "allowed_purposes": { "type": "array", "items": { "type": "string" } },
+    "legal_basis_required": { "type": "boolean" },
+    "expected_lag": { "type": "string" },
+    "retention_days": { "type": "integer" },
+    "max_entries": { "type": "integer", "minimum": 1, "description": "A windowed family's `<family>.ts` field: the most entries the record keeps (the newest), after the time window trims. One place for the cap, rendered into the ingest pipelines as the window is. The smaller of window and cap wins; no document grows without a bound." },
+    "wire_names": {
+      "type": "object", "description": "Operator-defined products: the name the field takes on the wire in each exposure form it allows, decided here once rather than by each product.",
+      "additionalProperties": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+    },
+    "camara_mapping": { "type": "array", "description": "Attribute mapping table: which CAMARA API field(s) this feeds", "items": { "type": "object", "properties": { "api": { "type": "string" }, "api_version": { "type": "string" }, "field": { "type": "string" } } } }
+  }
+}

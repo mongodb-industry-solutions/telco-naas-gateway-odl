@@ -1,0 +1,309 @@
+openapi: 3.0.3
+info:
+  title: Site Connectivity
+  version: 0.1.0
+  description: |
+    Operator-defined action API of the Network Gateway. Not a CAMARA API and not TMF921: TMF921 Intent
+    Management (v5.0.0, imported in `contracts/tmf921/v5.0.0/`) states an intent as a free-form ontology expression
+    (Turtle or JSON-LD), which cannot be allow-listed field by field, so the gateway's contract is typed and authored
+    here. It borrows TMF921's resource idea: an order is a resource with a lifecycle, created by a POST.
+
+    A buyer orders an enterprise site's connectivity with targets (POS latency, availability, segmentation, the
+    services), the gateway governs the order (the buyer's grant, quota, its own site, the area's capacity budget),
+    the fulfilment layer decides whether the site can meet it (deterministic, against its inventory) and activates
+    it, and the gateway receipts every step. The fulfilment layer is the IBN network-automation platform, called through the fulfilment interface (`contracts/fulfilment/v0/`).
+
+    **A declared outcome, never the layer's reasons.** The layer's reasons name its inventory, so they live on the
+    gateway's receipt only. A site that can't meet the targets is a created order in state `NOT_FEASIBLE` with
+    `unmetTargets`: the buyer's own target names, never an inventory identifier.
+
+    **Allow-list.** `state`, `targets`, `unmetTargets` and `activatedAt` leave only if the product's fields list them
+    (`LV:site_order.*`); `siteOrderId`, `siteRef`, `createdAt` and `receiptRef` are the order's own identity.
+servers:
+  - url: "{apiRoot}/site-connectivity/v0"
+    variables:
+      apiRoot:
+        default: http://localhost:8700/p/site-connectivity
+        description: API root, /p/{product_id} on the Network Gateway's answer service.
+paths:
+  /site-orders:
+    post:
+      operationId: createSiteOrder
+      summary: Order a site's connectivity.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSiteOrder"
+      responses:
+        "201":
+          description: The order, as decided now. `ACTIVE`, or `NOT_FEASIBLE` with the targets the site can't meet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteOrder"
+        "400":
+          $ref: "#/components/responses/Generic400"
+        "401":
+          $ref: "#/components/responses/Generic401"
+        "403":
+          $ref: "#/components/responses/Generic403"
+        "404":
+          $ref: "#/components/responses/Generic404"
+        "409":
+          $ref: "#/components/responses/Generic409"
+        "429":
+          $ref: "#/components/responses/Generic429"
+        "503":
+          $ref: "#/components/responses/Generic503"
+    get:
+      operationId: listSiteOrders
+      summary: The application's own orders in the called environment, newest first.
+      responses:
+        "200":
+          description: The orders.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SiteOrder"
+        "401":
+          $ref: "#/components/responses/Generic401"
+        "403":
+          $ref: "#/components/responses/Generic403"
+  /site-orders/{siteOrderId}:
+    parameters:
+      - $ref: "#/components/parameters/siteOrderId"
+    get:
+      operationId: getSiteOrder
+      summary: One of the application's own orders.
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteOrder"
+        "401":
+          $ref: "#/components/responses/Generic401"
+        "403":
+          $ref: "#/components/responses/Generic403"
+        "404":
+          $ref: "#/components/responses/Generic404"
+    delete:
+      operationId: cancelSiteOrder
+      summary: End an active order. The site's connectivity is released and its capacity returned.
+      responses:
+        "200":
+          description: The order, `CANCELLED`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteOrder"
+        "401":
+          $ref: "#/components/responses/Generic401"
+        "403":
+          $ref: "#/components/responses/Generic403"
+        "404":
+          $ref: "#/components/responses/Generic404"
+        "409":
+          $ref: "#/components/responses/Generic409"
+        "503":
+          $ref: "#/components/responses/Generic503"
+components:
+  parameters:
+    siteOrderId:
+      name: siteOrderId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^so-[0-9a-f]{20}$
+  responses:
+    Generic400:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo400"
+    Generic401:
+      description: Unauthenticated.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo401"
+    Generic403:
+      description: Permission denied. The reason (no grant, the principal's scope) is on the receipt only.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo403"
+    Generic404:
+      description: Not found (no such order, or a site that isn't the buyer's).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo404"
+    Generic409:
+      description: The order conflicts with the site's state, or the area's capacity budget is used up.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo409"
+    Generic429:
+      description: Quota or rate limit reached.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo429"
+    Generic503:
+      description: The fulfilment layer didn't answer. Transport on the receipt, never an authorization denial.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorInfo503"
+  schemas:
+    Service:
+      type: string
+      enum: [pos, guest_wifi, camera_uplink, kiosk, voip]
+    Targets:
+      type: object
+      additionalProperties: false
+      description: What the buyer asks for, and what the gateway promises on the layer's word.
+      properties:
+        services:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Service"
+        posLatencyMs:
+          type: number
+          exclusiveMinimum: 0
+        availabilityPct:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100
+        segmentation:
+          type: string
+          enum: [strict, relaxed]
+        kioskCount:
+          type: integer
+          minimum: 1
+    CreateSiteOrder:
+      type: object
+      additionalProperties: false
+      required: [siteRef, targets]
+      properties:
+        siteRef:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]*$
+          description: The buyer's own reference for the site, as registered with the operator.
+        targets:
+          $ref: "#/components/schemas/Targets"
+    UnmetTarget:
+      type: string
+      enum: [site, segmentation, posLatencyMs, availabilityPct, capacity]
+    SiteOrder:
+      type: object
+      required: [siteOrderId, siteRef, createdAt, receiptRef]
+      properties:
+        siteOrderId:
+          type: string
+          pattern: ^so-[0-9a-f]{20}$
+        siteRef:
+          type: string
+        state:
+          type: string
+          enum: [ACTIVE, NOT_FEASIBLE, REFUSED, FAILED, CANCELLED]
+          description: The declared outcome.
+        targets:
+          $ref: "#/components/schemas/Targets"
+        unmetTargets:
+          type: array
+          description: When NOT_FEASIBLE, which of the buyer's own targets the site can't meet.
+          items:
+            $ref: "#/components/schemas/UnmetTarget"
+        activatedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        receiptRef:
+          type: string
+          description: The receipt that records this response.
+    ErrorInfo:
+      type: object
+      required: [status, code, message]
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        message:
+          type: string
+    ErrorInfo400:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [400]
+            code:
+              enum: [INVALID_ARGUMENT]
+    ErrorInfo401:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [401]
+            code:
+              enum: [UNAUTHENTICATED]
+    ErrorInfo403:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [403]
+            code:
+              enum: [PERMISSION_DENIED]
+    ErrorInfo404:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [404]
+            code:
+              enum: [NOT_FOUND]
+    ErrorInfo409:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [409]
+            code:
+              enum: [ALREADY_EXISTS, CONFLICT, CAPACITY_EXHAUSTED]
+    ErrorInfo429:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [429]
+            code:
+              enum: [QUOTA_EXCEEDED, TOO_MANY_REQUESTS]
+    ErrorInfo503:
+      allOf:
+        - $ref: "#/components/schemas/ErrorInfo"
+        - type: object
+          properties:
+            status:
+              enum: [503]
+            code:
+              enum: [UNAVAILABLE]

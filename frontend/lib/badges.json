@@ -1,0 +1,33 @@
+{
+  "_comment": "One fixed rendering per value, on VIA. Categories are Chips, each with one colour group; states are semantic Badges (VIA: info, success, warning, error, status). A test checks that every value the console uses is mapped.",
+  "chip": {
+    "status": { "draft": "gray", "validated": "blue", "sandbox": "purple", "certified": "green", "live": "green", "retired": "gray", "quarantined": "red" },
+    "env": { "sandbox": "purple", "preproduction": "yellow", "production": "green" },
+    "route": { "direct": "blue", "via_partner": "blue", "internal": "gray" },
+    "treatment": { "direct": "green", "derive-only": "blue", "restricted": "red" },
+    "kind": { "operational": "yellow", "workflow": "blue" },
+    "market": { "live": "green", "sandbox_beta": "purple" },
+    "stance": { "don't touch": "gray", "don't touch; feed": "gray", "don't touch; request-time": "gray", "co-locate": "blue", "replace": "yellow", "introduce": "purple" },
+    "interface": { "rest": "gray", "mcp": "blue" },
+    "layer": { "simulated": "purple", "ibn": "green" }
+  },
+  "badge": {
+    "dep": { "current": "success", "stopped": "warning", "behind": "warning", "not_deployed": "status", "unknown": "error", "request_time": "info" },
+    "auth": { "PERMIT": "success", "DENY": "error" },
+    "ready": { "FRESH": "success", "STALE_USABLE": "warning", "OBJECTIVE_BREACHED": "error", "HELD": "warning" },
+    "result": { "EXECUTED": "success", "NOT_EXECUTED": "status", "INDETERMINATE": "warning" },
+    "transport": { "RESPONDED": "success", "CALLBACK_ACKED": "success", "CALLBACK_FAILED": "error", "TIMEOUT": "error", "NOT_ATTEMPTED": "status" },
+    "grant": { "pending": "warning", "active": "success", "suspended": "status", "expired": "status", "test_only": "status" },
+    "order": { "completed": "success", "partial": "warning", "rejected": "error" },
+    "rating": { "RATED": "success", "PENDING": "warning", "NOT_RATED": "status", "NON_BILLABLE_TEST": "status", "INTERNAL_CHARGEBACK": "info" },
+    "delivery": { "EVALUATING": "info", "DISPATCHED": "info", "ACKNOWLEDGED": "success", "HELD_FRESHNESS": "warning", "SUPPRESSED_AUTHORIZATION": "info",
+                  "FAILED_RETRYABLE": "warning", "RETRY_1": "warning", "RETRY_2": "warning", "RETRY_3": "warning", "EXHAUSTED": "error", "DEAD_LETTER": "error" },
+    "principal": { "active": "success", "suspended": "error" },
+    "cev": { "provisioned": "info", "token_issued": "success", "token_refused": "error", "registered": "info", "rotated": "warning",
+             "suspended": "error", "restored": "success", "policy_changed": "warning", "deregistered": "status" },
+    "call": { "answered": "success", "refused": "error", "token_refused": "error", "no_tool": "warning", "error": "error", "unreachable": "warning" },
+    "site": { "ACTIVE": "success", "NOT_FEASIBLE": "warning", "REFUSED": "error", "FAILED": "error", "CANCELLED": "status" },
+    "session": { "PENDING": "info", "ACTIVE": "success", "ENDED": "status", "REJECTED": "warning", "REFUSED": "error", "FAILED": "error", "DEGRADED": "warning" },
+    "outcome": { "ACTIVE": "success", "NOT_FEASIBLE": "warning", "REFUSED": "error", "FAILED": "error", "CANCELLED": "status", "REJECTED": "warning", "ENDED": "status", "EXPIRED": "status", "SITE_ENDED": "status" }
+  }
+}

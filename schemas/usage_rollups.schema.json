@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/usage_rollups.schema.json",
+  "title": "usage_rollups — a rebuildable view of the receipts: one document per day × environment × application × product × kind × revenue line, with the grant",
+  "description": "Receipts are the ledger; this is a view of them, dropped and rebuilt at will. Written only by services/metering (an aggregation, $group twice then $merge), every 60 s for yesterday and today, counting receipts with ts before rolled_up_as_of (the run less 60 s). Verified by an independent recount.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "count": { "type": "integer", "minimum": 0 },
+    "nullable_id": { "type": ["string", "null"] },
+    "money": {
+      "type": "object", "required": ["quantity", "amount", "currency"], "additionalProperties": false,
+      "properties": {
+        "quantity": { "type": "number", "minimum": 0 },
+        "amount": { "type": "number", "minimum": 0, "description": "Summed as decimals, stored rounded to 6 places." },
+        "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+        "cost_centre": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "required": ["_id", "day", "environment", "application_id", "product_id", "kind", "line", "grant_id",
+               "organisation_id", "partner_id", "route", "product_line",
+               "calls", "answered", "refused", "refusals", "rating", "freshness", "rated", "chargeback",
+               "first_ts", "last_ts", "rolled_up_as_of", "rolled_up_at", "complete"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": { "type": "string", "description": "The key joined with '|': day|environment|application|product|kind|line|grant ('-' for a null)." },
+    "day": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The UTC day of the receipts' ts." },
+    "environment": { "type": "string", "enum": ["sandbox", "preproduction", "production"] },
+    "application_id": { "$ref": "#/definitions/nullable_id" },
+    "product_id": { "$ref": "#/definitions/nullable_id" },
+    "kind": { "type": "string", "enum": ["invocation", "delivery", "action"], "description": "action: an action receipt counts as a call, like any other; a refusal counts as refused." },
+    "line": { "type": "string", "enum": ["customer", "internal", "console", "harness", "fleet"],
+              "description": "First match wins: fleet (traffic: fleet) · console (caller: console) · harness (caller: harness) · internal (route: internal) · customer. The Settlement page's five revenue lines." },
+    "grant_id": { "$ref": "#/definitions/nullable_id", "description": "Null for refusals made before a grant was found (SUSPENDED, ENVIRONMENT, PURPOSE, SCHEMA, ENTITLEMENT); an implicit entitlement's sentinel otherwise." },
+    "organisation_id": { "$ref": "#/definitions/nullable_id" },
+    "partner_id": { "$ref": "#/definitions/nullable_id" },
+    "route": { "type": ["string", "null"], "enum": ["direct", "via_partner", "internal", null] },
+    "product_line": { "$ref": "#/definitions/nullable_id" },
+    "calls": { "type": "integer", "minimum": 1, "description": "Receipts counted." },
+    "answered": { "$ref": "#/definitions/count", "description": "result.state EXECUTED." },
+    "refused": { "$ref": "#/definitions/count", "description": "authorization.decision DENY." },
+    "refusals": { "type": "object", "description": "By reason; a refusal with two reasons counts under each.",
+                  "propertyNames": { "pattern": "^[A-Z_]+$" }, "additionalProperties": { "type": "integer", "minimum": 1 } },
+    "rating": { "type": "object", "description": "Receipts by rating state.",
+                "propertyNames": { "enum": ["RATED", "INTERNAL_CHARGEBACK", "NON_BILLABLE_TEST", "UNRATED"] },
+                "additionalProperties": { "type": "integer", "minimum": 1 } },
+    "freshness": { "type": "object", "description": "Answers by their freshness disclosure (result.data_status), and how many of them were rated.",
+                   "propertyNames": { "enum": ["CURRENT", "STALE"] },
+                   "additionalProperties": { "type": "object", "required": ["answered", "rated"], "additionalProperties": false,
+                                             "properties": { "answered": { "type": "integer", "minimum": 1 }, "rated": { "$ref": "#/definitions/count" } } } },
+    "rated": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/money" }], "description": "Customer revenue: RATED receipts." },
+    "chargeback": { "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/money" }], "description": "INTERNAL_CHARGEBACK receipts, with the cost centre." },
+    "first_ts": { "$ref": "#/definitions/date" },
+    "last_ts": { "$ref": "#/definitions/date" },
+    "rolled_up_as_of": { "$ref": "#/definitions/date", "description": "The cut-off: receipts with ts before it are counted." },
+    "rolled_up_at": { "$ref": "#/definitions/date", "description": "When the run wrote this document." },
+    "complete": { "type": "boolean", "description": "The cut-off is past the day's end: the day won't change." }
+  }
+}

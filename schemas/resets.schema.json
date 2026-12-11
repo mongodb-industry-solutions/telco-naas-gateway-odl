@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-gateway-demo/schemas/resets.schema.json",
+  "title": "resets — the cold reset's own record: one document per attempt, append-only",
+  "description": "Written only by the reset script, never updated or deleted, like receipts. An attempt that stops at a step is recorded `failed` with that step; the next reset resumes from it under the same reset_id, and records a new document. Settlement's demo-data line reads the latest `ok` one ('ledger since the reset of …'), unless GO_LIVE is set. The reset never archives this collection.",
+  "type": "object",
+  "definitions": {
+    "date": {
+      "description": "BSON date, in MongoDB Extended JSON (relaxed) form.",
+      "type": "object", "required": ["$date"], "additionalProperties": false,
+      "properties": { "$date": { "type": "string", "format": "date-time" } }
+    },
+    "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+  },
+  "required": ["reset_id", "at", "status", "step", "commit", "keep_studio", "archive_suffix", "run_id"],
+  "additionalProperties": false,
+  "properties": {
+    "_id": {},
+    "reset_id": { "type": "string", "pattern": "^[0-9]{14}$", "description": "UTC yyyymmddHHMMSS of the reset's first attempt; kept by every resumed attempt. Seconds, so consecutive resets never share an archive." },
+    "at": { "$ref": "#/definitions/date", "description": "When this attempt ended." },
+    "kind": { "type": "string", "enum": ["cold", "clear"], "description": "Absent: a cold reset (every step). clear: the hosted demo's clear: refuse, archive, reload, record, verify; it leaves the topics, processors, signing key and credentials, and never drops or exports a generation." },
+    "status": { "type": "string", "enum": ["ok", "failed"] },
+    "step": { "type": "string", "enum": ["refuse", "stop", "topics", "archive", "reload", "principals", "processors", "occupancy", "record", "verify"],
+              "description": "ok: the last step done ('record', or 'verify' once check_reset passed). failed: the step the attempt stopped at, where the next attempt resumes." },
+    "error": { "type": ["string", "null"], "description": "The failing step's message, verbatim (never a secret: the reset prints no env value)." },
+    "commit": { "type": "string" },
+    "dirty": { "type": ["boolean", "null"] },
+    "keep_studio": { "type": "boolean" },
+    "archive_suffix": { "anyOf": [{ "type": "string", "pattern": "^__pre_[0-9]{14}$" }, { "type": "null" }], "description": "Every archived collection is <name><archive_suffix>. null: nothing was written since the last reset, so nothing was archived and every earlier archive stays (an empty ledger never replaces an archive)." },
+    "evidence": { "$ref": "#/definitions/counts", "description": "What runs wrote since the last reset, per collection: the ledger beyond the reset's own writes, the estate's facts that events moved, reference documents that differ from their seed files. Empty: nothing to archive." },
+    "exported": { "type": "array", "description": "Earlier archive generations exported before they were dropped: .demo/archives/<generation>/<name>.jsonl.gz and manifest.json, read back and counted.",
+                  "items": { "type": "object", "required": ["generation", "path", "counts"], "additionalProperties": false,
+                             "properties": { "generation": { "type": "string" }, "path": { "type": "string" }, "counts": { "$ref": "#/definitions/counts" } } } },
+    "archived": { "$ref": "#/definitions/counts", "description": "Documents moved to the archive, per collection." },
+    "dropped_generations": { "type": "array", "items": { "type": "string" }, "description": "Earlier archive suffixes dropped from the database by this reset, each after its export (one generation is kept in the database)." },
+    "kept_generations": { "type": "array", "items": { "type": "string" }, "description": "Earlier archive suffixes kept because a pinned run used that ledger." },
+    "written": { "$ref": "#/definitions/counts", "description": "Documents the reset wrote, per collection: the seed files, the estate, the kept product lines." },
+    "kept_lines": { "type": "array", "items": { "type": "string" }, "description": "--keep-studio: the product lines restored from .demo/products.kept.json." },
+    "principals": { "type": "integer", "minimum": 0, "description": "Credentials provisioned (new secrets, new signing key)." },
+    "topics": { "type": "array", "items": { "type": "string" } },
+    "processors": { "type": "object", "additionalProperties": { "type": "string" } },
+    "occupancy": { "type": ["object", "null"], "description": "The fiber-availability service's occupancy generation and what the probe saw at the demo stores; null when the service isn't installed (skipped, said so)." },
+    "ledger_since": { "anyOf": [{ "$ref": "#/definitions/date" }, { "type": "null" }], "description": "The previous ok reset's time: the archived ledger covers ledger_since → at." },
+    "pinned_runs": { "type": "array", "items": { "type": "string" }, "description": "Pinned runs (.demo/runs/index.json) on the archived ledger: its archive is never dropped while they are pinned." },
+    "run_id": { "type": "string", "description": "The run folder, .demo/runs/<run_id>/." },
+    "resumed_from": { "type": ["string", "null"], "description": "The step a resumed attempt started at." },
+    "check": { "type": ["object", "null"], "description": "check_reset's result: passed, failed." }
+  }
+}
