@@ -2,7 +2,9 @@
 
 `document(db, collection, key)` returns one document exactly as stored (Extended JSON, relaxed), with the schema
 that governs it. Only the collections below can be read, each by its own key,
-with `find_one`; nothing else is reachable. Fact records hold hashes only, so nothing needs redacting.
+with `find_one`; nothing else is reachable. Fact records hold hashes only. A dead-letter document keeps the
+rejected envelope as it came, which may hold a raw identifier (an adapter that skipped the receiver): those values
+are redacted before it leaves (REDACT), at any depth.
 """
 
 from __future__ import annotations
@@ -26,6 +28,19 @@ SOURCES = {
 }
 
 
+REDACT = frozenset({"msisdn", "phoneNumber", "gpsi"})  # raw subscriber identifiers
+REDACTED = "«redacted»"
+
+
+def redact(node):
+    """A copy with every REDACT key's value replaced, at any depth."""
+    if isinstance(node, dict):
+        return {k: (REDACTED if k in REDACT else redact(v)) for k, v in node.items()}
+    if isinstance(node, list):
+        return [redact(v) for v in node]
+    return node
+
+
 def document(db, collection: str, key: str) -> dict | None:
     if collection not in SOURCES:
         return None
@@ -44,5 +59,6 @@ def document(db, collection: str, key: str) -> dict | None:
     doc = db[collection].find_one({field: value})
     if doc is None:
         return None
+    stored = json.loads(json_util.dumps(doc, json_options=json_util.RELAXED_JSON_OPTIONS))
     return {"collection": collection, "key_field": field, "key": key, "schema": schema,
-            "document": json.loads(json_util.dumps(doc, json_options=json_util.RELAXED_JSON_OPTIONS))}
+            "document": redact(stored) if collection == "ingest_dlq" else stored}

@@ -26,6 +26,7 @@ import { Text } from "@via-ds/components/typography";
 import InfoWizard from "@/components/infoWizard/InfoWizard";
 import BuildNotesToggle from "@/components/shell/BuildNotesToggle";
 import ChatWidget from "@/components/shell/ChatWidget";
+import ClearDemo from "@/components/shell/ClearDemo";
 import FeedsBanner from "@/components/shell/FeedsBanner";
 import Tip from "@/components/Tip";
 import { BuildNote } from "@/lib/buildNotes";
@@ -143,6 +144,7 @@ export default function Shell({ nav, children }) {
             aria-label={menuOpen ? NAV.collapse : NAV.expand} aria-expanded={menuOpen}>
             ☰ Menu
           </Button>
+          {menuOpen && <ClearDemo />}
           <BuildNote keep>Simulated: subscribers, source systems and event traffic are synthetic.</BuildNote>
           {/* a div: the ⓘ renders divs, which a <p> (VIA Text) cannot hold */}
           <div className={styles.odl}>

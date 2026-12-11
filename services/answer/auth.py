@@ -89,6 +89,13 @@ def verify_secret(secret: str, h: dict) -> bool:
     return hmac.compare_digest(digest, base64.b64decode(h["hash"]))
 
 
+@lru_cache(maxsize=1)
+def dummy_hash() -> dict:
+    """A fixed hash of a throwaway secret: an unknown client id is verified against it, so it costs the scrypt a known one
+    does and the endpoint doesn't say by timing which ids exist (S13)."""
+    return hash_secret("a secret nobody holds: " + uuid.uuid4().hex)
+
+
 def new_secret() -> str:
     return secrets.token_urlsafe(32)
 
@@ -193,6 +200,8 @@ def issue(db, client_id: str, client_secret: str, now: datetime, application: st
 
     cred = db["credentials"].find_one({"client_id": client_id, "status": "active"}, {"_id": 0}) if client_id else None
     via_previous = False
+    if cred is None:
+        verify_secret(client_secret or "", dummy_hash())  # S13: an unknown id costs the same scrypt
     if cred is not None and not verify_secret(client_secret or "", cred["secret_hash"]):
         prev = cred.get("previous") or {}  # a routine rotation's grace window
         until = prev.get("valid_until")

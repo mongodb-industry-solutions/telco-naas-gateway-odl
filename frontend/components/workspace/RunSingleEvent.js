@@ -19,7 +19,7 @@ import { boostSummary } from "@/lib/boost";
 import styles from "@/components/ui/ui.module.css";
 
 const POLL_MS = 500;
-const WAIT_MS = 20000;  // a source event lands and fans out in about a second; an ingest that is paused never delivers
+const WAIT_MS = 45000;  // the first event after a quiet spell can take about 30 s through stream processing; a paused ingest never delivers
 
 // the delivery the published events caused for this product, once it has its receipt (or the last answer, when none came)
 async function awaitDelivery(applicationId, environment, productId, ids, alive) {
@@ -80,7 +80,8 @@ function Line({ option, body, delivery, onOpen }) {
   } else if (option.kind === "scenario") {
     text = <>Published one SIM change (<span className={styles.mono}>{body.event_id}</span>), channel <span className={styles.mono}>{body.channel}</span>, to{" "}
       <span className={styles.mono}>{body.topic}</span>.{" "}
-      {body.ingest_running ? "It lands in the fact record in well under a second." : "Ingest is paused, so the event waits on the topic and lands, in order, when an operator resumes it."}{" "}
+      {body.ingest_running === true && "It lands in the fact record in well under a second."}
+      {body.ingest_running === false && "Ingest is paused, so the event waits on the topic and lands, in order, when an operator resumes it."}{" "}
       {record}<Delivered delivery={delivery} onOpen={onOpen} /></>;
   } else if (option.kind === "lever") {
     text = <>Sent {ids.length === 1 ? "one event" : `${ids.length} events`} through <span className={styles.mono}>{body.door}</span>
@@ -135,7 +136,8 @@ export default function RunSingleEvent({ environment, options, productId, agents
     setCall({ option, body, productId });  // the Request and Response panels and the rail's pill read it
     if (body.receipt_id) select(body.receipt_id);  // its ledger row is selected now, minimized or not
     const ids = body.event_ids || (body.event_id ? [body.event_id] : []);
-    if ((option.kind === "scenario" || option.kind === "lever") && body.ok && productId && ids.length) {
+    // a paused ingest never delivers, so the wait is skipped only when the console says so (false); an unknown (null) waits
+    if ((option.kind === "scenario" || option.kind === "lever") && body.ok && productId && ids.length && body.ingest_running !== false) {
       // a source event: the receipt is the delivery's, which the gateway writes a moment later
       setResult({ option, body, delivery: { waiting: true } });
       setCall({ option, body, productId, delivery: { waiting: true } });

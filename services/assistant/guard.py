@@ -9,7 +9,8 @@ arguments alone:
 
 - **tools:** an allow-list. No `list-databases` (other teams' database names), no `atlas-*` management tool, no
   `export`, `aggregate-db`, `list-connections` or anything that writes;
-- **cluster and project:** `remote-atlas-connect` reaches `gateway-demo` in our project, nothing else;
+- **cluster and project:** `remote-atlas-connect` reaches the ledger's cluster (`gateway-demo` unless `ATLAS_CLUSTER_NAME`
+  names another) in the configured project, nothing else;
 - **database:** the gateway's own (`MONGODB_DB`, `gateway`), named on every data call;
 - **collections:** the ledger and what explains it. `credentials` (the agents' secret hashes) and `subscriber_facts`
   (the subscribers' fact records) are never readable: the assistant answers about decisions, not about subscribers.
@@ -27,7 +28,7 @@ import os
 from typing import Any
 
 CONFIG_NAME = "agw-ledger-assistant"
-CLUSTER = "gateway-demo"  # the default cluster name; ATLAS_CLUSTER_NAME names the reader's
+DEFAULT_CLUSTER = "gateway-demo"  # the default cluster name; ATLAS_CLUSTER_NAME names the reader's
 CONNECT = "remote-atlas-connect"
 DATA_TOOLS = frozenset({"find", "aggregate", "count", "list-collections", "collection-schema", "collection-indexes"})
 TOOLS = DATA_TOOLS | {CONNECT}
@@ -40,12 +41,14 @@ STAGES = frozenset({"$match", "$project", "$addFields", "$set", "$unset", "$grou
 JAVASCRIPT = frozenset({"$where", "$function", "$accumulator"})
 
 
-def cluster() -> str:
-    return os.environ.get("ATLAS_CLUSTER_NAME") or CLUSTER
-
-
 def database() -> str:
     return os.environ.get("MONGODB_DB", "gateway")
+
+
+def cluster() -> str:
+    """The one cluster the assistant may connect to: a setting, not a constant, because a reader's ledger lives in a
+    cluster of their own. Read on every call, so a test can set it."""
+    return os.environ.get("ATLAS_CLUSTER_NAME") or DEFAULT_CLUSTER
 
 
 def check(tool: str, args: dict | None, project_id: str | None = None) -> str | None:

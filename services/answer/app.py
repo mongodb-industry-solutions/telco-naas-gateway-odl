@@ -627,7 +627,7 @@ class AnswerService:
         return a.status, {"status": a.status, "code": a.code, "message": a.message}, {**headers, **a.headers}
 
 
-def create_app(service: AnswerService, subscriptions=None) -> FastAPI:
+def create_app(service: AnswerService, subscriptions=None, token_limiter=None) -> FastAPI:
     """The answers and, given `subscriptions` (a SubscriptionsAPI), the CAMARA subscriptions API; the token
     endpoint and its metadata; the MCP endpoint at /mcp (it needs the app's lifespan, which
     uvicorn and a `with TestClient(...)` run)."""
@@ -637,6 +637,7 @@ def create_app(service: AnswerService, subscriptions=None) -> FastAPI:
     from starlette.routing import Route
 
     from services.answer import mcp_endpoint
+    from services.answer.token_limit import TokenLimiter
     from services.answer import sessions as sessions_module
     from services.answer import site_orders as site_orders_module
 
@@ -788,6 +789,8 @@ def create_app(service: AnswerService, subscriptions=None) -> FastAPI:
         return await handle(product_id, path, request)
 
     # The gateway's own authorization server: client credentials, its metadata and its public key
+    limiter = token_limiter or TokenLimiter.from_env()
+
     @app.post("/oauth/token")
     async def token(request: Request) -> JSONResponse:
         ctype = request.headers.get("content-type", "")
@@ -808,6 +811,10 @@ def create_app(service: AnswerService, subscriptions=None) -> FastAPI:
             except ValueError:
                 client_id = client_secret = None
         headers = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+        wait = limiter.hit(client_id, request.client.host if request.client else None)  # S3: before any scrypt
+        if wait is not None:
+            return JSONResponse({"error": "temporarily_unavailable", "error_description": f"Too many token requests; retry in {wait} s."},
+                                status_code=429, headers={**headers, "Retry-After": str(wait)})
         if form.get("grant_type") != "client_credentials":
             return JSONResponse({"error": "unsupported_grant_type", "error_description": "Only client_credentials is supported."},
                                 status_code=400, headers=headers)

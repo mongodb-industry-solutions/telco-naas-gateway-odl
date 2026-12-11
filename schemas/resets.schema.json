@@ -18,6 +18,7 @@
     "_id": {},
     "reset_id": { "type": "string", "pattern": "^[0-9]{14}$", "description": "UTC yyyymmddHHMMSS of the reset's first attempt; kept by every resumed attempt. Seconds, so consecutive resets never share an archive." },
     "at": { "$ref": "#/definitions/date", "description": "When this attempt ended." },
+    "kind": { "type": "string", "enum": ["cold", "clear"], "description": "Absent: a cold reset (every step). clear: the hosted demo's clear: refuse, archive, reload, record, verify; it leaves the topics, processors, signing key and credentials, and never drops or exports a generation." },
     "status": { "type": "string", "enum": ["ok", "failed"] },
     "step": { "type": "string", "enum": ["refuse", "stop", "topics", "archive", "reload", "principals", "processors", "occupancy", "record", "verify"],
               "description": "ok: the last step done ('record', or 'verify' once check_reset passed). failed: the step the attempt stopped at, where the next attempt resumes." },

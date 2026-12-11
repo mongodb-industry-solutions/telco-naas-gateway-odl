@@ -9,7 +9,7 @@ const config = [
   // four existing effects (WatchItWork, Lag, ProductsPanel, Shell). Rewriting them would change a face that is final,
   // so the rule stays off to keep lint as strict as before the upgrade.
   { rules: { "react-hooks/set-state-in-effect": "off" } },
-  { ignores: [".next/**", ".next-check/**", "node_modules/**", "out/**"] }, // .next-check: check_live's build
+  { ignores: [".next/**", ".next-check/**", ".next-k2/**", "node_modules/**", "out/**"] }, // .next-check, .next-k2: builds
 ];
 
 export default config;

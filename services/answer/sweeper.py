@@ -29,8 +29,8 @@ class Sweeper:
     def tick(self) -> int:
         """One pass: the sessions ended by it (those the layer vouched for and this process ended)."""
         sessions = self.service.sessions
-        due = sorted(sessions.db["sessions"].find({"state": "ACTIVE", "expires_at": {"$lte": self.service.clock()}}),
-                     key=lambda s: s["expires_at"])[:self.batch]
+        due = list(sessions.db["sessions"].find({"state": "ACTIVE", "expires_at": {"$lte": self.service.clock()}})
+                   .sort("expires_at", 1).limit(self.batch))  # bounded in the database (index state_expires)
         return sum(sessions.reconcile(s)["state"] != "ACTIVE" for s in due)
 
     def start(self) -> None:

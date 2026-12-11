@@ -39,6 +39,13 @@ FEEDS = {
 REPO = Path(__file__).resolve().parents[2]
 
 Run = Callable[[list[str]], tuple[int, str]]
+HOSTED_REFUSAL = "The feed levers run on the laptop demo."
+
+
+def hosted() -> bool:
+    """A hosted pod (AGW_HOSTED=1): no mongosh in the image, and in a hosted workspace one lever would stop the
+    processor under every presenter. The levers refuse; nothing is run."""
+    return os.environ.get("AGW_HOSTED") == "1"
 
 
 def run_deploy(args: list[str]) -> tuple[int, str]:
@@ -88,6 +95,8 @@ class Feeds:
                        "paused": name in state, **state.get(name, {})} for name, f in FEEDS.items()}
 
     def refusal(self) -> str | None:
+        if hosted():
+            return HOSTED_REFUSAL
         if demo_lock.live() and os.environ.get("AGW_DEMO_CONSOLE") != "1":
             return "A demo environment is running; only its own console may pause a feed."
         return None

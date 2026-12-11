@@ -130,7 +130,7 @@ export default function WatchItWork({ page }) {
       const body = r.ok ? await r.json() : { ok: false, reason: `The call could not be made: HTTP ${r.status}.` };
       if (call.event) {
         // the swap lands in the subscriber's record in well under a second: the next tile is held until it has
-        if (body.ok && body.ingest_running) await new Promise((done) => setTimeout(done, MERGE_WAIT_MS));
+        if (body.ok && body.ingest_running !== false) await new Promise((done) => setTimeout(done, MERGE_WAIT_MS));
         show({ tile, app: call.app, env: call.env, body, event: true, n: ++calls.current });
         return;
       }
@@ -211,7 +211,7 @@ export default function WatchItWork({ page }) {
                 b?.ok ? (
                   <div className={`${ui.scenarioResult} ${ui.ok}`} id="landing-event-result" data-event-id={b.event_id}>
                     Published one SIM change (<span className={ui.mono}>{b.event_id}</span>) to <span className={ui.mono}>{b.topic}</span>.{" "}
-                    {b.ingest_running ? (
+                    {b.ingest_running === null ? "It lands in the subscriber's record shortly." : b.ingest_running ? (
                       b.subscriber_hash ? (
                         // the unified subscriber document the products answer from, in a new tab
                         <>It is in the <a href={`/subscriber/${b.subscriber_hash}`} target="_blank" rel="noopener" id="landing-subscriber-record">subscriber&apos;s record</a> now.</>

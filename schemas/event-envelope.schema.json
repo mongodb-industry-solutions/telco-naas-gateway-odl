@@ -4,6 +4,7 @@
   "title": "Source event envelope (ADR-001)",
   "description": "Every event entering the gateway from a simulated or real source. The envelope is the contract between /sim, Kafka and /ingest.",
   "type": "object",
+  "additionalProperties": false,
   "required": ["event_id", "source", "event_type", "event_time", "received_time", "subject", "environment", "payload"],
   "properties": {
     "event_id": { "type": "string", "description": "Idempotency key: <source>:<source_event_id>. Replays carry the same event_id." },

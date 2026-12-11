@@ -17,12 +17,12 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
-from services.dashboard import assistant as ledger_assistant, data, fleet as fleet_door, live
+from services.dashboard import assistant as ledger_assistant, data, fleet as fleet_door, live, maintenance
 from services.dashboard.data import agents, customers, deliveries, documents, events as run_events, exceptions, landing, portfolio, settlement, studio, subscriber, workspace
 from services.dashboard.desk import Desk, desk_status
-from services.dashboard.feeds import Feeds
+from services.dashboard.feeds import HOSTED_REFUSAL, Feeds, hosted
 from services.dashboard.product_call import ACTION_APPLICATION, ActionCaller, ProductCaller, answer_status, layer_status
 from services.dashboard.data.portfolio import APPLICATION_ORDER, ordered
 from services.dashboard.scenarios import ANA_HASH, LeverRunner, PartnerCallback, ScenarioRunner, test_subscribers
@@ -57,6 +57,8 @@ def create_app(get_db, live_source: live.Source | None = None, runner: ScenarioR
     desk = desk or Desk()
     actor = actor or ActionCaller()
     app = FastAPI(title="Network Gateway console", docs_url=None, redoc_url=None)
+    if hosted():  # a hosted pod: the last user action is stamped to a local file (services/dashboard/maintenance.py)
+        app.add_middleware(maintenance.ActivityStamp, stamp=maintenance.Stamper().stamp)
 
     @app.get("/events")
     async def events(request: Request, subscriber: str):
@@ -82,8 +84,12 @@ def create_app(get_db, live_source: live.Source | None = None, runner: ScenarioR
 
     def scenario_result(n: int, application_id: str, env: str, subscriber: str) -> dict:
         result = runner.run(n, application_id, env, subscriber)
-        proc = data.workspace_processors()["processors"].get("sim-change") or {}
-        return {**result, "ingest_running": proc.get("state") == "STARTED"}
+        workspace = data.workspace_processors()
+        proc = workspace["processors"].get("sim-change")
+        # three-valued: None when the workspace could not be read or sim-change is not listed, so the page never takes an
+        # unknown for "paused" (Run single event skips its wait only on False)
+        running = None if workspace.get("error") or not proc else proc.get("state") == "STARTED"
+        return {**result, "ingest_running": running}
 
     def operations_view(kind: str) -> dict:
         db = get_db()
@@ -462,7 +468,28 @@ def create_app(get_db, live_source: live.Source | None = None, runner: ScenarioR
     def api_feed_lever(feed: str, action: str):
         if action not in ("pause", "resume"):
             raise HTTPException(404, f"no action {action}")
+        if hosted():
+            raise HTTPException(409, HOSTED_REFUSAL)  # the pod has no mongosh; see feeds.hosted()
         return feeds.pause(feed) if action == "pause" else feeds.resume(feed)
+
+    @app.get("/api/maintenance")
+    def api_maintenance():
+        return maintenance.status(get_db()) if hosted() else {"hosted": False}
+
+    @app.post("/api/maintenance/clear")
+    async def api_maintenance_clear(request: Request):
+        if not hosted():
+            raise HTTPException(404, "the clear runs in the hosted demo")
+        if not request.headers.get("content-type", "").lower().startswith("application/json"):
+            raise HTTPException(415, "the clear takes a JSON body")  # a cross-site form can't send one
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict) or body.get("confirm") is not True:
+            raise HTTPException(400, 'send {"confirm": true}')
+        code, out = await run_in_threadpool(maintenance.request_clear, get_db())
+        return JSONResponse(out, status_code=code)
 
     @app.get("/api/exceptions")
     def api_exceptions():

@@ -75,6 +75,9 @@ def instant(value: str) -> str:
     return utc_iso(datetime.fromisoformat(value.replace("Z", "+00:00")))
 
 
+RAW_IDENTIFIERS = frozenset({"msisdn", "phoneNumber", "gpsi"})  # a report's raw subscriber identifiers
+
+
 def subject(msisdn: str | None, external_id: str | None, where: str) -> dict:
     """subject.msisdn_hash (and subscriber_id when the directory knows it). The number goes no further."""
     if msisdn is not None:
@@ -110,7 +113,7 @@ def nef_envelopes(body, received: datetime, environment: str) -> list[dict]:
     for i, report in enumerate(body["monitoringEventReports"]):
         where = f"/monitoringEventReports/{i}"
         subj = subject(report.get("msisdn"), report.get("externalId"), where)
-        kept = {k: v for k, v in report.items() if k != "msisdn"}
+        kept = {k: v for k, v in report.items() if k not in RAW_IDENTIFIERS}  # tokenised or dropped, never published
         mt = report["monitoringType"]
         out.append({
             "event_id": nef_event_id(link, report.get("externalId") or subj["msisdn_hash"], mt, report["eventTime"], i),

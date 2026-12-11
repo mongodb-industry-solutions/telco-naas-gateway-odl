@@ -7,7 +7,7 @@ dependencies = [
     "anthropic>=2.3.0",
     "confluent-kafka>=2.16.0",
     "fastapi>=0.143.0",
-    "httpx2>=2.13.1",
+    "httpx2>=2.13.1",  # the assistant imports it directly (anthropic and mcp also bring it)
     "jsonschema>=4.26.0",
     "mcp==2.3.0",
     "pymongo>=4.18.3",
